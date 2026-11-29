@@ -2882,9 +2882,13 @@ async function withResourceInputs<T>(ctx: CommandHandlerContext, consume: (items
   return consume(corpus.items, input.value as ResourceScenarioOptions);
 }
 
-/** Accept either the producer's snapshot envelope or its bare snapshot value. */
-function scheduleFileValue(value: unknown): ScheduleSnapshot {
-  return (isRecord(value) && Object.hasOwn(value, "snapshot") ? value.snapshot : value) as ScheduleSnapshot;
+/** Load a bare or enveloped snapshot and identify the failing option in a file refusal. */
+function readDriftSnapshot(options: Record<string, unknown>, side: "before" | "after") {
+  const input = readScheduleFile(readOption(options, side), "snapshot");
+  if (!input.ok) return driftUsage({ ...input, message: `Invalid --${side} snapshot. ${input.message}` });
+  const value = input.value;
+  const snapshot = isRecord(value) && Object.hasOwn(value, "snapshot") ? value.snapshot : value;
+  return { ok: true as const, snapshot: snapshot as ScheduleSnapshot };
 }
 
 /** Read forecast inputs directly through the SDK, preserving native number semantics. */
@@ -3230,10 +3234,11 @@ export default defineExtension({
         { long: "--limit", value_name: "n", description: "Moved goal rows to return, 1..200 (default 20)." },
       ],
       run(ctx: CommandHandlerContext) {
-        const before = readScheduleFile(readOption(ctx.options, "before"), "snapshot"), after = readScheduleFile(readOption(ctx.options, "after"), "snapshot");
-        if (!before.ok) return driftUsage(before);
-        if (!after.ok) return driftUsage(after);
-        const result = explainScheduleDrift(scheduleFileValue(before.value), scheduleFileValue(after.value), {
+        const before = readDriftSnapshot(ctx.options, "before");
+        if (!before.ok) return before;
+        const after = readDriftSnapshot(ctx.options, "after");
+        if (!after.ok) return after;
+        const result = explainScheduleDrift(before.snapshot, after.snapshot, {
           limit: durationFlagNumber(readOption(ctx.options, "limit")) as number | undefined,
         });
         return result.ok ? result : driftUsage(result);

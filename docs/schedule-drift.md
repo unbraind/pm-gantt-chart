@@ -47,9 +47,10 @@ reproducible, not an optimal schedule claim.
   Dictionary, task, prerequisite, weekday and holiday ordering do not change them.
 - `changes` lists reversible estimate, owner, prerequisite and calendar edits,
   with the old and new values. Effort/owner overrides are resolved at capture.
-- `moved` reports changed **finish dates**, exact integer civil-day `deltaDays`,
-  individual reversal witnesses and their routes. Routes prefer prerequisite
-  chains, then allow shared-owner contention in either saved scenario. A missing route stays unattributed.
+- `moved` includes changed finish dates and rows missing a finish date in
+  either replay. When both finish dates are available, `deltaDays` is their
+  exact civil-day difference. Individual reversal witnesses can trace a change
+  along prerequisite chains or shared-owner contention in either scenario.
 - `unchanged` collapses unchanged computed finish dates to ids plus the earlier
   snapshot reference. Terminal items have no computed resource-engine row.
 - `gaps` preserves missing work, incomplete graphs, unknown status roles,
@@ -127,9 +128,20 @@ are bounded UTF-8 JSON at most **16 MiB**, including the CLI envelope and
 whitespace. Each snapshot's canonical pretty JSON is capped at **4 MiB by the
 shared schema**, in capture output, SDK validation and drift input alike. This
 leaves transport headroom for host metadata, indentation and CRLF without
-accepting successful captures that their consumer cannot read. Oversized
-snapshots return `invalid_estimate` with a dependency-complete scoping remedy;
-no evidence is truncated. Resource control files retain their 256 KiB limit;
+accepting successful captures that their consumer cannot read. If either file
+is missing, unreadable, malformed JSON or over 16 MiB, the command exits 2
+with `ok: false`, `invalid_estimate` and the bounded-file remedy. Its message
+names the failing option, starting with `--before`. JSON, TOON and the SDK
+command receipt carry the same diagnostic. A snapshot over the 4 MiB
+canonical schema limit instead carries a dependency-complete scoping remedy.
+Successful comparisons keep the host's row limits and output budgets.
+When every scheduled row has the same computed finish date in both replays,
+the comparison returns `ok: true` and `moved: []` in JSON. Tasks unfinished
+in both replays can appear in `moved` with null finish dates, a null
+`deltaDays` and the `unfinished_or_absent` gap, even for identical snapshots.
+Check report-level gaps before using an empty `moved` array as evidence of a
+complete replay.
+Resource control files retain their 256 KiB limit;
 uncertainty estimate maps retain 64 KiB. All three readers use the same bounded
 open-descriptor reader, reject malformed UTF-8, enforce the cap again while
 reading a growing file, and close the descriptor on success or refusal. Output numbers are validated before success. Date deltas span at most +/-3652424 civil days (the four-digit ISO date domain); individual effects stay within +/-366 days.

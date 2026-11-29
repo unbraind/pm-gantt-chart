@@ -2445,9 +2445,14 @@ async function withResourceInputs(ctx, consume) {
         return scheduleUsage(corpus);
     return consume(corpus.items, input.value);
 }
-/** Accept either the producer's snapshot envelope or its bare snapshot value. */
-function scheduleFileValue(value) {
-    return (isRecord(value) && Object.hasOwn(value, "snapshot") ? value.snapshot : value);
+/** Load a bare or enveloped snapshot and identify the failing option in a file refusal. */
+function readDriftSnapshot(options, side) {
+    const input = readScheduleFile(readOption(options, side), "snapshot");
+    if (!input.ok)
+        return driftUsage({ ...input, message: `Invalid --${side} snapshot. ${input.message}` });
+    const value = input.value;
+    const snapshot = isRecord(value) && Object.hasOwn(value, "snapshot") ? value.snapshot : value;
+    return { ok: true, snapshot: snapshot };
 }
 /** Read forecast inputs directly through the SDK, preserving native number semantics. */
 async function readDurationCorpus(pmRoot) {
@@ -2765,12 +2770,13 @@ export default defineExtension({
                 { long: "--limit", value_name: "n", description: "Moved goal rows to return, 1..200 (default 20)." },
             ],
             run(ctx) {
-                const before = readScheduleFile(readOption(ctx.options, "before"), "snapshot"), after = readScheduleFile(readOption(ctx.options, "after"), "snapshot");
+                const before = readDriftSnapshot(ctx.options, "before");
                 if (!before.ok)
-                    return driftUsage(before);
+                    return before;
+                const after = readDriftSnapshot(ctx.options, "after");
                 if (!after.ok)
-                    return driftUsage(after);
-                const result = explainScheduleDrift(scheduleFileValue(before.value), scheduleFileValue(after.value), {
+                    return after;
+                const result = explainScheduleDrift(before.snapshot, after.snapshot, {
                     limit: durationFlagNumber(readOption(ctx.options, "limit")),
                 });
                 return result.ok ? result : driftUsage(result);
