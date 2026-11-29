@@ -264,8 +264,11 @@ then run `pm gantt drift --before before.json --after after.json --limit 20`
 (append `--json` for JSON; default TOON). The existing resource engine replays
 estimates, calendars, shared owner capacity and prerequisites. Each moved goal
 has its exact civil-day delta, individual counterfactual witnesses and causal
-routes; unchanged finishes collapse to snapshot/id references. Missing inputs,
-unknown status roles and unsupported changes remain gaps with remedies.
+routes; unchanged finishes collapse to snapshot/id references. An unreadable,
+malformed or oversized snapshot file exits 2 with `invalid_estimate` and a file
+remedy. A successful comparison with no changed finish dates has `ok: true`
+and an empty `moved` array in JSON. Unknown status roles and unsupported
+scheduling evidence appear as gaps with remedies.
 Complete saved snapshots replay through a 16 MiB file transport, with a shared
 4 MiB canonical JSON budget enforced by capture and validation. Calendar names
 including `constructor` and `__proto__` remain ordinary own entries.

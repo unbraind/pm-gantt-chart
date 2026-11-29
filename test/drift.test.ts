@@ -1,11 +1,12 @@
 import { testDepth } from "./support/depth.ts";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import fs, { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
 import { PmClient, isPmCliExpectedError, certifyCompleteListResult, readSettings, resolveRuntimeStatusRegistry } from "@unbrained/pm-cli/sdk";
-import { createExtensionTestHarness } from "@unbrained/pm-cli/sdk/testing";
+import { createExtensionTestHarness, decodeToon } from "@unbrained/pm-cli/sdk/testing";
 import extension, { captureScheduleScenario, explainScheduleDrift, validateScheduleSnapshot, type ScheduleSnapshot, type ScheduleTask, type ResourceScenarioOptions, type ScheduleDriftResult } from "../index.ts";
 import { validateDurationOutput } from "../duration-input.ts";
 import { snapshot as durableSnapshot, packedTracker, assertTypedRefusal } from "./tracker-fixture.ts";
@@ -308,4 +309,92 @@ test("packed CLI snapshot/drift work without git and leave the SDK tracker uncha
     if (oldCeiling === undefined) delete process.env.GIT_CEILING_DIRECTORIES; else process.env.GIT_CEILING_DIRECTORIES = oldCeiling;
   }
   assert.equal(durableSnapshot(pmRoot), durable);
+});
+
+test("packed drift preserves snapshot diagnostics and successful read controls", async (t) => {
+  const { root, pmRoot, invoke } = await packedTracker(t, "drift-input");
+  const harness = await createExtensionTestHarness(extension, { capabilities: ["commands", "schema", "importers", "preflight"] });
+  const valid = join(root, "valid.json"), malformed = join(root, "malformed.json");
+  const oversized = join(root, "oversized.json"), missing = join(root, "missing.json");
+  const original = saved();
+  const encoded = JSON.stringify(original);
+  writeFileSync(valid, encoded);
+  writeFileSync(malformed, "{broken");
+  // Valid snapshot JSON with legal trailing whitespace, one byte over the file limit.
+  writeFileSync(oversized, encoded.padEnd(16 * 1024 * 1024 + 1));
+  const durable = durableSnapshot(pmRoot);
+  for (const [label, invalid] of [["malformed", malformed], ["missing", missing], ["oversized", oversized]]) {
+    for (const side of ["before", "after"] as const) {
+      await t.test(`${label} --${side} returns the file remedy in JSON, TOON and the SDK`, async () => {
+        const before = side === "before" ? invalid : valid, after = side === "after" ? invalid : valid;
+        const args = ["gantt", "drift", "--before", before, "--after", after];
+        const receipt = await harness.runCommand({ command: "gantt drift", pmRoot, options: { before, after } });
+        assert.equal(receipt.exitCode, 2);
+        const diagnostic = receipt.result as { ok: boolean; code: string; message: string; remedy: string; remediation: string; moved: unknown[] };
+        assert.equal(diagnostic.ok, false);
+        assert.equal(diagnostic.code, "invalid_estimate");
+        assert.ok(diagnostic.message.includes(`--${side}`), diagnostic.message);
+        assert.match(diagnostic.remedy, /readable regular JSON files no larger than 16777216 bytes for snapshot/);
+        assert.equal(diagnostic.remediation, diagnostic.remedy);
+        assert.deepEqual(diagnostic.moved, []);
+        for (const json of [true, false]) {
+          const cli = invoke(json ? [...args, "--json"] : args);
+          assert.equal(cli.status, 2, cli.stderr);
+          const output = json ? JSON.parse(cli.stdout) : decodeToon(cli.stdout);
+          for (const key of ["ok", "code", "message", "remedy", "remediation"] as const) {
+            assert.equal(output[key], diagnostic[key], key);
+          }
+          if (json) assert.deepEqual(output.moved, []);
+        }
+        assert.equal(durableSnapshot(pmRoot), durable);
+      });
+    }
+  }
+
+  await t.test("a broken before file returns before opening the after file", async (t) => {
+    const open = t.mock.method(fs, "openSync");
+    syncBuiltinESMExports();
+    try {
+      const receipt = await harness.runCommand({ command: "gantt drift", pmRoot, options: { before: malformed, after: valid } });
+      assert.equal(receipt.exitCode, 2);
+      const opened = open.mock.calls.map((call) => call.arguments[0]);
+      assert.ok(opened.includes(malformed));
+      assert.ok(!opened.includes(valid));
+    } finally {
+      open.mock.restore();
+      syncBuiltinESMExports();
+    }
+  });
+
+  await t.test("an identical snapshot compares successfully without changing the tracker", () => {
+    const cli = invoke(["gantt", "drift", "--before", valid, "--after", valid, "--json"]);
+    assert.equal(cli.status, 0, cli.stderr);
+    const report = JSON.parse(cli.stdout);
+    assert.equal(report.ok, true);
+    assert.deepEqual(report.moved, []);
+    assert.equal(durableSnapshot(pmRoot), durable);
+  });
+
+  await t.test("a successful comparison applies host row limits and token budgets to moved rows", async () => {
+    const command = harness.activation.registrations.commands.find((entry) => entry.command === "gantt drift");
+    assert.deepEqual(command?.read_output?.row_keys, ["moved"]);
+    const later = join(root, "later.json");
+    writeFileSync(later, JSON.stringify(saved([task("a", [], 960), ...original.tasks.slice(1)])));
+    const args = ["gantt", "drift", "--before", valid, "--after", later, "--json"];
+    const limited = invoke([...args, "--output-limit", "1"]);
+    assert.equal(limited.status, 0, limited.stderr);
+    const report = JSON.parse(limited.stdout);
+    assert.equal(report.ok, true);
+    assert.equal(report.counts.moved, 3);
+    assert.equal(report.moved.length, 1);
+    assert.equal(report.moved[0].deltaDays, 1);
+    assert.equal(report.has_more, true);
+    const omitted = invoke([...args, "--output-budget", "50"]);
+    assert.equal(omitted.status, 2, omitted.stderr);
+    assert.equal(JSON.parse(omitted.stdout).output_budget_exceeded.omitted_result, true);
+    await assert.rejects(harness.runCommand({ command: "gantt drift", pmRoot,
+      options: { before: valid, after: later }, global: { outputBudget: "50" } }),
+    { code: "output_budget_exceeded", exitCode: 2 });
+    assert.equal(durableSnapshot(pmRoot), durable);
+  });
 });

@@ -127,9 +127,15 @@ are bounded UTF-8 JSON at most **16 MiB**, including the CLI envelope and
 whitespace. Each snapshot's canonical pretty JSON is capped at **4 MiB by the
 shared schema**, in capture output, SDK validation and drift input alike. This
 leaves transport headroom for host metadata, indentation and CRLF without
-accepting successful captures that their consumer cannot read. Oversized
-snapshots return `invalid_estimate` with a dependency-complete scoping remedy;
-no evidence is truncated. Resource control files retain their 256 KiB limit;
+accepting successful captures that their consumer cannot read. If either file
+is missing, unreadable, malformed JSON or over 16 MiB, the command exits 2
+with `ok: false`, `invalid_estimate` and the bounded-file remedy. Its message
+names the failing option, starting with `--before`. JSON, TOON and the SDK
+command receipt carry the same diagnostic. A snapshot over the 4 MiB
+canonical schema limit instead carries a dependency-complete scoping remedy.
+Successful comparisons keep the host's row limits and output budgets. An
+identical pair exits 0 with `ok: true` and `moved: []` in JSON.
+Resource control files retain their 256 KiB limit;
 uncertainty estimate maps retain 64 KiB. All three readers use the same bounded
 open-descriptor reader, reject malformed UTF-8, enforce the cap again while
 reading a growing file, and close the descriptor on success or refusal. Output numbers are validated before success. Date deltas span at most +/-3652424 civil days (the four-digit ISO date domain); individual effects stay within +/-366 days.

@@ -1,0 +1,12 @@
+id: pm-gantt-chart-o25g
+title: Verify host continuation metadata for the gantt drift snapshot option
+description: On pm-cli 2026.11.24 and 2026.11.29 a successful comparison of identical version-1 snapshots with pm-gantt-chart 2026.11.27 includes continuation_contract.restore_with requesting omission of --after. Following that host instruction yields exit 2 invalid_estimate because the later snapshot is required. Recheck this consumer against a host that distinguishes a semantic extension option from a continuation cursor. Observed while verifying GitHub issue 253.
+type: Issue
+status: open
+priority: 2
+tags[3]: follow-up,"gh:unbraind/pm-cli#1798",host-output
+created_at: "2026-11-29T10:53:46.191Z"
+updated_at: "2026-11-29T11:01:56.019Z"
+author: codex-agent
+github_url: "https://github.com/unbraind/pm-cli/issues/1798"
+body: ""
