@@ -1,6 +1,6 @@
 import { testDepth } from "./support/depth.ts";
 import assert from "node:assert/strict";
-import fs, { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import fs, { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
@@ -56,6 +56,44 @@ test("unchanged finishes collapse to stable references; reordered semantic input
   assert.deepEqual(result.unchanged, { snapshot: result.before, ids: ["a", "b", "c"] });
   assert.equal(result.counts.moved, 0); assert.equal(result.changes.length, 0);
   assert.deepEqual(compare(saved([]), saved([])).counts, { tasks: 0, moved: 0, unchanged: 0, gaps: 0, returned: 0 });
+});
+
+test("drift documentation distinguishes equal computed finishes from unfinished rows", async (t) => {
+  for (const path of ["README.md", "docs/schedule-drift.md"]) {
+    await t.test(path, () => {
+      const markdown = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+      const start = markdown.indexOf(path === "README.md" ? "### Schedule drift explanations" : "## Bounds, validation and recovery");
+      assert.ok(start >= 0, "missing drift section");
+      const section = markdown.slice(start).split(/\n##+ /, 1)[0].replace(/\s+/g, " ");
+      assert.ok(/when every scheduled row has the same computed finish date in both replays,[^.]*`moved: \[\]`/i.test(section),
+        "document the computed-finish condition for an empty moved collection");
+      assert.ok(/unfinished[^.]*appear in `moved`[^.]*null[^.]*`unfinished_or_absent`/i.test(section),
+        "document null dates and the unfinished gap in moved rows");
+      if (path === "docs/schedule-drift.md") {
+        assert.match(markdown, /`moved` includes changed finish dates and rows missing a finish date/);
+      }
+    });
+  }
+
+  const tasks = Array.from({ length: 4 }, (_, i) => task(`task-${i}`, i === 0 ? [] : [`task-${i - 1}`]));
+  for (const days of [0, 1, 2, 3, 4]) {
+    const snapshot = {
+      ...saved(tasks),
+      through: `2026-10-${18 + Math.max(days, 1)}`,
+      owners: { worker: { ...calendar, minutesPerDay: days === 0 ? 0 : calendar.minutesPerDay } },
+    };
+    const result = compare(snapshot, snapshot);
+    assert.deepEqual(result.changes, []);
+    assert.deepEqual(result.gaps, []);
+    assert.deepEqual(result.unchanged.ids, tasks.slice(0, days).map(({ id }) => id));
+    assert.deepEqual(result.moved.map(({ id }) => id), tasks.slice(days).map(({ id }) => id));
+    for (const row of result.moved) {
+      assert.equal(row.before, null);
+      assert.equal(row.after, null);
+      assert.equal(row.deltaDays, null);
+      assert.ok(row.gaps.includes("unfinished_or_absent"));
+    }
+  }
 });
 
 test("calendar holidays, capacity, reassignment and prerequisites have counterfactual witnesses", () => {
@@ -372,6 +410,22 @@ test("packed drift preserves snapshot diagnostics and successful read controls",
     const report = JSON.parse(cli.stdout);
     assert.equal(report.ok, true);
     assert.deepEqual(report.moved, []);
+    assert.equal(durableSnapshot(pmRoot), durable);
+  });
+
+  await t.test("an identical snapshot retains unfinished rows in the packed CLI", () => {
+    const same = join(root, "unfinished.json");
+    writeFileSync(same, JSON.stringify({ ...original, through: original.from }));
+    const cli = invoke(["gantt", "drift", "--before", same, "--after", same, "--json"]);
+    assert.equal(cli.status, 0, cli.stderr);
+    const report = JSON.parse(cli.stdout) as ScheduleDriftResult;
+    assert.ok(report.ok);
+    assert.deepEqual(report.unchanged.ids, ["a"]);
+    assert.deepEqual(report.moved.map(({ id, before, after, deltaDays }) => ({ id, before, after, deltaDays })), [
+      { id: "b", before: null, after: null, deltaDays: null },
+      { id: "c", before: null, after: null, deltaDays: null },
+    ]);
+    assert.ok(report.moved.every((row) => row.gaps.includes("unfinished_or_absent")));
     assert.equal(durableSnapshot(pmRoot), durable);
   });
 

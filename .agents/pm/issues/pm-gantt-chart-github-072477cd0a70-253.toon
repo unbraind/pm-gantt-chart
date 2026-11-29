@@ -6,9 +6,9 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-gantt-chart#253","github_author:unbraind"
 created_at: "2026-11-19T17:30:48Z"
-updated_at: "2026-11-29T11:41:02.861Z"
+updated_at: "2026-11-29T12:09:39.481Z"
 author: pm-github
-comments[7]{created_at,author,text}:
+comments[10]{created_at,author,text}:
   "2026-11-29T10:47:50.425Z",codex-agent,"Reproduce the published refusal in a non-Git tracker, verify the existing fix from #261 on the pinned host, then exercise missing, malformed and oversized inputs and the successful output contract through the packed CLI and SDK."
   "2026-11-29T10:52:07.162Z",codex-agent,"The published 2026.11.18 tarball reproduced exit 2 with extension_read_output_invalid on pm-cli 2026.11.24. Main already preserves the bounded-file diagnostic through driftUsage from #261. Drift alone declares a nonempty row collection. Its handler still opens both files eagerly and does not identify the unreadable input. Six before/after cases fail on the original main diagnostic, including valid JSON padded to 16 MiB plus one byte. The two successful-comparison controls pass."
   "2026-11-29T10:56:51.306Z",codex-agent,"Behavioral revert in a disposable build: removing only moved from the drift refusal receipt makes all six file cases fail with exit 2 extension_read_output_invalid naming the missing moved collection. Both successful-comparison controls pass on that revert. Rebuilt fixed source returns the original invalid_estimate code and remedy, in both native encodings and the SDK harness."
@@ -16,14 +16,18 @@ comments[7]{created_at,author,text}:
   "2026-11-29T11:04:46.202Z",codex-agent,"Behavioral controls in a rebuilt disposable copy: reading after eagerly fails the open-file observation; replacing the valid-empty moved array with null fails the identical-snapshot assertion; removing moved from the registered row keys fails the successful output contract. Injecting a durable marker on command entry separately fails the tracker hash assertion for both refusal and valid-empty success. With the real implementation restored the linked regression passed through pm test --run --progress --timeout 600 in a disposable tracker copy (1/1 linked command)."
   "2026-11-29T11:39:44.817Z",codex-agent,"Regeneration expanded the pre-existing dependency entry from #274. Repacked after that change and repeated all 8 npm/npx and 8 Bun/bunx checks on the final packaged contents, sha256 4ac2e4f84251cd961df2cf1ce66e79ab8a261ac805d46cfa241624b668b8d997. Both durable tracker digests matched after every refusal and the valid-empty comparison."
   "2026-11-29T11:40:55.805Z",codex-agent,"Local gates: 332/332 Node tests across 23 targeted and referencing files (full test depth, two workers, zero failures or skips), including all identity and host-path checks; 10/10 in the focused regression. Source/test typechecks and lint passed. Docstrings cover 132 declarations in 21 files; duplication is 0% across 75 sources. Strict health passed with a clean home. Coverage and release gates are reserved for CI."
+  "2026-11-29T12:07:40.745Z",codex-agent,Reviewed CodeRabbit thread PRRT_kwDOSYpIas69N4Yg. The general rule is that an empty moved array cannot be inferred from identical replay inputs or from absence of a changed date. Equal non-null finishes collapse to unchanged; a successfully evaluated task without a finish can still produce a null-date row with unfinished_or_absent. Verified on the current head. The README and drift guide both overstate this. Limit edits to files already in the PR and add adversarial SDK/native and documentation checks.
+  "2026-11-29T12:09:17.715Z",codex-agent,"The drift guide now describes both kinds of moved rows, and both the guide and README condition their empty-array example on equal computed finishes. Revert proof in an archived copy with only one document reverted at a time: the README and guide each fail the corresponding condition check (1 pass, 2 failures including the parent). Restoring both passes 3/3. Removing only the non-null finish check then fails the SDK property (2 passes, 1 failure). Restoring the source passes 3/3 again. The property covers four chained tasks with zero capacity and horizons of one to four days. Packed native JSON also checks an identical pair with one finished and two unfinished tasks and exact tracker byte preservation."
+  "2026-11-29T12:09:37.135Z",codex-agent,"Review-round gates passed: 31/31 across drift, smoke, CI routing and CodeQL contract tests at CI quick depth with two workers; 3/3 focused documentation assertions via the pinned pm linked runner. Source/test typechecks and lint passed. README.md, docs/schedule-drift.md and test/drift.test.ts were already linked. The ScheduleMovedRow docstring in drift.ts still summarizes all rows as having a civil-day delta and is an out-of-scope follow-up candidate. The consumer item pm-gantt-chart-o25g remains open and unclaimed."
 files[5]{path,scope}:
   dist/index.d.ts.map,project
   dist/index.js,project
   dist/index.js.map,project
   index.ts,project
   test/drift.test.ts,project
-tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+tests[2]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   "node --test --test-concurrency=2 --test-name-pattern=\"packed drift preserves\" test/drift.test.ts",project,codex-agent,"2026-11-29T10:52:51.645Z",local_mutation,fix/drift-reports-invalid-snapshot-input
+  "node --test --test-concurrency=2 --test-name-pattern=\"drift documentation\" test/drift.test.ts",project,codex-agent,"2026-11-29T12:08:55.781Z",local_mutation,fix/drift-reports-invalid-snapshot-input
 docs[3]{path,scope}:
   CHANGELOG.md,project
   docs/schedule-drift.md,project

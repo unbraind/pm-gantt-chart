@@ -262,13 +262,14 @@ productivity claim. See the [worked SDK/CLI example and evidence rules](docs/obs
 explicit resource alternative. Capture a second snapshot after reviewed changes,
 then run `pm gantt drift --before before.json --after after.json --limit 20`
 (append `--json` for JSON; default TOON). The existing resource engine replays
-estimates, calendars, shared owner capacity and prerequisites. Each moved goal
-has its exact civil-day delta, individual counterfactual witnesses and causal
-routes; unchanged finishes collapse to snapshot/id references. An unreadable,
-malformed or oversized snapshot file exits 2 with `invalid_estimate` and a file
-remedy. A successful comparison with no changed finish dates has `ok: true`
-and an empty `moved` array in JSON. Unknown status roles and unsupported
-scheduling evidence appear as gaps with remedies.
+estimates, calendars, shared owner capacity and prerequisites. A changed finish
+can carry its civil-day delta, counterfactual witnesses and causal routes.
+When every scheduled row has the same computed finish date in both replays,
+the comparison returns `ok: true` and `moved: []` in JSON. Unfinished tasks
+can appear in `moved` even for identical snapshots, with null dates and the
+`unfinished_or_absent` gap. Unknown status roles and unsupported scheduling
+evidence appear as report-level gaps with remedies. An unreadable, malformed or
+oversized snapshot file exits 2 with `invalid_estimate` and a file remedy.
 Complete saved snapshots replay through a 16 MiB file transport, with a shared
 4 MiB canonical JSON budget enforced by capture and validation. Calendar names
 including `constructor` and `__proto__` remain ordinary own entries.
