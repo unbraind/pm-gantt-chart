@@ -4,6 +4,7 @@
 
 ### Dependencies
 
+- Bump the dependencies group with 2 updates
 - Bump unbraind/pm-ops/.github/workflows/daily-release.yml from 2026.11.22 to 2026.11.24 ([#274](https://github.com/unbraind/pm-gantt-chart/pull/274))
 - Bump @unbrained/pm-cli from 2026.11.23 to 2026.11.24 in the pm-toolchain group ([#271](https://github.com/unbraind/pm-gantt-chart/pull/271))
 
