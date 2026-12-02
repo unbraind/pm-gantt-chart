@@ -1,6 +1,10 @@
 # Changelog
 
-## 2026.11.27 - 2026-11-27
+## 2026.11.27 - 2026-12-01
+
+### Fixed
+
+- gantt drift masks invalid snapshot input with a missing moved-row error ([pm-gantt-chart-github-072477cd0a70-253](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-github-072477cd0a70-253.toon))
 
 ### Dependencies
 
