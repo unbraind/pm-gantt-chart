@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.4 - 2026-12-04
+
+### Dependencies
+
+- Bump the pm-toolchain group across 1 directory with 3 updates ([#282](https://github.com/unbraind/pm-gantt-chart/pull/282))
+- Bump cross-spawn from 7.0.6 to 7.1.2 ([#284](https://github.com/unbraind/pm-gantt-chart/pull/284))
+
 ## 2026.12.3 - 2026-12-03
 
 No changes.
