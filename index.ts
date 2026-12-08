@@ -3169,7 +3169,7 @@ const GANTT_EXPORT_OPTIONS = {
 
 export default defineExtension({
   name: "pm-gantt-chart",
-  version: "2026.12.6",
+  version: "2026.12.8",
 
   activate(api: ExtensionApi) {
     api.registerCommand({
