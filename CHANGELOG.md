@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.8 - 2026-12-08
+
+### Dependencies
+
+- Bump the dependencies group with 2 updates ([#293](https://github.com/unbraind/pm-gantt-chart/pull/293))
+
 ## 2026.12.6 - 2026-12-06
 
 ### Dependencies
