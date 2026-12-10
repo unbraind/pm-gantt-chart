@@ -2,12 +2,17 @@ id: pm-gantt-chart-shared-changelog-date
 title: Use pm-ops' shared changelog date verifier export
 description: Adopt the shared pm-ops verifier so re-prepared releases accept the pinned --date-fallback day written by the reusable Daily Release workflow.
 type: Chore
-status: open
+status: closed
 priority: 2
 tags[1]: "gh:unbraind/pm-ops#415"
 created_at: "2026-12-10T11:45:54.050Z"
-updated_at: "2026-12-10T12:31:01.699Z"
+updated_at: "2026-12-10T15:59:37.859Z"
+closed_at: "2026-12-10T15:59:37.830Z"
+completed_at: "2026-12-10T15:59:37.830Z"
 author: codex-agent
+resolution: Implemented and merged in #295 (abdced9).
+expected_result: The change described by this item is on main.
+actual_result: "Merged in #295 as abdced9; checks successful at head 777cd37: CodeQL, codeql, test (22.18.0), test (26)."
 comments[7]{created_at,author,text}:
   "2026-12-10T11:46:01.771Z",codex-agent,"Plan: apply the merged pm-context pilot, pin pm-ops 2026.12.10, and test the re-exports, real checkout, and every version-dated generator hook rewritten as in Daily Release. Keep the npm command, workflow and coverage thresholds unchanged."
   "2026-12-10T11:46:35.580Z",codex-agent,"Revert proof: restoring only the vendored verifier from origin/main made the focused pinned-hook test exit 1. The generator probes succeeded, but these rewritten hooks reported a version input without --date-from-version: changelog changelog:full changelog:check release:notes. The shared launcher passes the same fixture."
@@ -26,4 +31,5 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
 docs[2]{path,scope}:
   CHANGELOG.md,project
   README.md,project
+close_reason: "Delivered by #295 \"Use pm-ops' shared changelog date verifier instead of the vendored copy\" (merged as abdced9). Checks successful at the PR head 777cd37: CodeQL, codeql, test (22.18.0), test (26)."
 body: ""
