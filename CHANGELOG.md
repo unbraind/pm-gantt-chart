@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Use pm-ops' shared changelog date verifier export ([pm-gantt-chart-shared-changelog-date](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/chores/pm-gantt-chart-shared-changelog-date.toon))
+
 ## 2026.12.10 - 2026-12-10
 
 No changes.
