@@ -2705,7 +2705,7 @@ const GANTT_EXPORT_OPTIONS = {
 };
 export default defineExtension({
     name: "pm-gantt-chart",
-    version: "2026.12.11",
+    version: "2026.12.12",
     activate(api) {
         api.registerCommand({
             name: "gantt waiting",
