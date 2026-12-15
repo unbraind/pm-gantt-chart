@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.15 - 2026-12-15
+
+### Dependencies
+
+- Bump eslint ([#311](https://github.com/unbraind/pm-gantt-chart/pull/311))
+
 ## 2026.12.14 - 2026-12-14
 
 ### Dependencies
