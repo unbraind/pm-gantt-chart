@@ -1,0 +1,33 @@
+id: pm-gantt-chart-github-072477cd0a70-313
+title: Keep changelog output-override fixtures passing on the 2026.12.12 toolchain bump
+description: "GH issue #313: https://github.com/unbraind/pm-gantt-chart/issues/313 · author @unbraind · created 2026-12-15T17:34:49Z · updated 2026-12-15T17:35:24Z"
+type: Issue
+status: open
+priority: 2
+tags[3]: "gh:unbraind/pm-gantt-chart#313","github_author:unbraind",release-failure
+created_at: "2026-12-15T17:34:49Z"
+updated_at: "2026-12-16T05:45:56.338Z"
+author: pm-github
+comments[4]{created_at,author,text}:
+  "2026-12-16T05:21:53.451Z",codex-agent,"Daily Release run 49673642619 fails the empty-pending byte-identity test before comparison. The prepare workflow rewrites release hooks to use --date-fallback 2026-12-15, which differs from the synthetic release date asserted by the fixture. Checking the exact Dependabot head and its original 2026.12.12 failure surfaces."
+  "2026-12-16T05:26:34.112Z",codex-agent,"Confirmed current PR #310 fails the output override and forwarded PM cases on 2026.12.15. The empty-pending case passes the checked-in manifest, and fails with the release-prepared date fallback under both the workflow and the 2026.12.15 toolchain. The fixture now commits a published changelog with a real bullet, verifies tags against a local remote, and exercises version-derived and workflow-pinned dates while retaining the pre-tag and post-tag byte comparison."
+  "2026-12-16T05:32:31.790Z",codex-agent,"Revert proof on pm-changelog 2026.12.15, Node 22.18.0. Original #310 tests were 3 passed and 2 failed. With the release-prepared manifest the original date assertion failed 1 of 1. In a disposable copy of the fixed tests, changing only the post-tag rendered title failed the exact byte comparison. Omitting git staging of the canonical empty section restored MISSING_CHANGELOG_HISTORY for an alternate output. Removing the local remote restored the warning before the JSON refusal. The combined mutation run failed all 3 selected tests. The canonical fixture uses a published empty section so the checked-in 2026.12.11 generator also exercises the existing output contract."
+  "2026-12-16T05:45:51.163Z",codex-agent,"Targeted gates: linked pm test passed all 6 changelog tests on the checked-in pins; the 2026.12.15 toolchain passed all 6 on Node 22.18.0 and 26.13.0. The final canonical-section variant also passed on Node 22.18.0, and the original empty-pending guard passed with a release-prepared manifest. Compatibility, release workflow and changelog-date tests passed 21 of 21. Identity and privacy passed 4 of 4. Typecheck, test typecheck and lint passed. Both toolchains regenerated CHANGELOG.md byte for byte against the npm 2026.12.15 tarball, preserving 101 published sections and 202 bullets. npm changelog:check and the upgraded Bun changelog check passed. The PR will leave full coverage and release acceptance to automatic CI."
+files[1]{path,scope,note}:
+  test/project-changelog.test.ts,project,Release date and output override integration fixtures
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/project-changelog.test.ts,project,1800,codex-agent,"2026-12-16T05:28:37.339Z",local_mutation,fix/changelog-1215-fixtures-1216
+docs[2]{path,scope,note}:
+  CHANGELOG.md,project,Published sections audited against the npm tarball
+  README.md,project,Changelog launcher and output option contract
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-15T17:34:49Z"
+github_link_only: false
+github_number: 313
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-15T17:35:24Z"
+github_url: "https://github.com/unbraind/pm-gantt-chart/issues/313"
+body: "[PR #310](https://github.com/unbraind/pm-gantt-chart/pull/310) at `facd8206c6f12386bbd0b046ce3dfe808f3a49e2` fails both Node jobs in [CI run 49598693080](https://github.com/unbraind/pm-gantt-chart/actions/runs/49598693080). After a frozen install in isolated copies, `node --test --test-name-pattern='output overrides use|forwarded pm arguments retain' test/project-changelog.test.ts` passed 2/2 on base `3b5867b1c50d27cf0db40114270efd233edf52bf` and failed 2/2 on the candidate. On the candidate, the alternate-output test exits 1 with `MISSING_CHANGELOG_HISTORY`; the forwarded-argument test receives a warning before JSON and fails to parse. The candidate updates multiple development pins at once; no individual pin or published runtime regression is established.\n\n**Acceptance:** make both tests pass on Node 22 and 26 with the intended pins. Preserve checks that alternate destinations do not touch the default artifact and flag-shaped values reach PM intact. Keep real missing-history checks and preserve the diagnostics vs. machine-readable output contract.\n\n---\n\n### GitHub comments (1)\n\n> **@coderabbitai[bot]** (2026-12-15T17:35:18Z)\n>\n> <!-- coderabbit-ai-generated:v1 -->\n> \n> <!-- This is an auto-generated issue plan by CodeRabbit -->\n> <details>\n> <summary>🔗 Related PRs</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> unbraind/pm-gantt-chart#215 - Keep post-release changelog checks stable without an empty Unreleased section [merged]\n> </dd>\n> </dl>\n> </details>\n> \n> ---\n> <details>\n> <summary>📝 Issue Planner</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> <sub>Check the box below or use the `@coderabbitai plan` command to generate an implementation plan and prompts that you can use with your favorite coding assistant.</sub>\n> \n> - [ ] <!-- {\"checkboxId\":\"8d4f2b9c-3e1a-4f7c-a9b2-d5e8f1c4a7b9\"} --> Create Plan\n> </dd>\n> </dl>\n> </details>\n> \n> \n> ---\n> <details>\n> <summary> 🧪 Issue enrichment is currently in open beta.</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> \n> You can configure auto-planning by selecting labels in the issue_enrichment configuration.\n> \n> To disable automatic issue enrichment, add the following to your `.coderabbit.yaml`:\n> ```yaml\n> issue_enrichment:\n>   auto_enrich:\n>     enabled: false\n> ```\n> </dd>\n> </dl>\n> </details>\n> \n> 💬 Have feedback or questions? Drop into our [discord](https://discord.gg/coderabbit)!"

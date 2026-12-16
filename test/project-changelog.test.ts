@@ -8,17 +8,25 @@ import { PmClient } from "@unbrained/pm-cli/sdk";
 
 const repo = resolve(import.meta.dirname, "..");
 const manifest = JSON.parse(readFileSync(join(repo, "package.json"), "utf8")) as { scripts: Record<string, string> };
+const releaseDay = "2026-11-05";
+const releaseTimestamp = `${releaseDay}T12:00:00Z`;
 
 /** Run the package's actual configured commands in an isolated SDK tracker. */
-async function fixture(t: TestContext, git = true) {
+async function fixture(t: TestContext, { git = true, pinReleaseDate = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), "gantt-changelog-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   symlinkSync(join(repo, "node_modules"), join(root, "node_modules"), "junction");
   symlinkSync(join(repo, "scripts"), join(root, "scripts"), "junction");
-  writeFileSync(join(root, "package.json"), JSON.stringify({ version: "2026.11.5", scripts: manifest.scripts }));
+  // Daily Release can pin the manifest to the real release date before running tests.
+  // Match that fallback to the synthetic tag date while keeping the configured date mode.
+  const scripts = Object.fromEntries(Object.entries(manifest.scripts).map(([name, script]) => [
+    name, script.replace(/(?<=\s)--date-(?:from-version|fallback[ \t]+\d{4}-\d{2}-\d{2})(?=\s|$)/gu,
+      flag => pinReleaseDate || flag.startsWith("--date-fallback") ? `--date-fallback ${releaseDay}` : flag),
+  ]));
+  writeFileSync(join(root, "package.json"), JSON.stringify({ version: "2026.11.5", scripts }));
   const sdk = new PmClient({ cwd: root, pmRoot: join(root, ".agents/pm"), author: "fixture" });
   await sdk.init("fixture", { defaults: true, mergeFence: false, agentGuidance: "skip" });
-  let releaseDate = "2026-11-05T12:00:00Z";
+  let releaseDate = releaseTimestamp;
   /** Explicit fixture identity makes the tests independent of global git configuration. */
   const runGit = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8",
     env: { ...process.env, GIT_AUTHOR_NAME: "Fixture", GIT_AUTHOR_EMAIL: "fixture@example.test",
@@ -30,7 +38,7 @@ async function fixture(t: TestContext, git = true) {
     { cwd: root, encoding: "utf8", env: { ...process.env, PM_PATH: join(root, ".agents/pm"),
       GITHUB_STEP_SUMMARY: join(root, "step-summary.md") } });
   /** Capture the real native tracker at a release boundary. */
-  const commit = (date = "2026-11-05T12:00:00Z") => {
+  const commit = (date = releaseTimestamp) => {
     releaseDate = date;
     runGit("add", "package.json", ".agents/pm");
     runGit("commit", "--quiet", "--allow-empty", "-m", "Fixture release");
@@ -38,8 +46,9 @@ async function fixture(t: TestContext, git = true) {
   return { root, sdk, run, runGit, commit };
 }
 
-test("empty pending work stays byte-identical before and after the matching release tag", async t => {
-  const f = await fixture(t);
+/** Check the generated file, preview, checks, prepend and notes across the tagging boundary. */
+async function assertEmptyReleaseIsStable(t: TestContext, pinReleaseDate: boolean): Promise<void> {
+  const f = await fixture(t, { pinReleaseDate });
   f.commit("2026-11-04T12:00:00Z");
   f.runGit("tag", "v2026.11.04");
   f.commit();
@@ -51,7 +60,7 @@ test("empty pending work stays byte-identical before and after the matching rele
   f.runGit("tag", "v2026.11.05");
   const after = f.run("changelog:full", "--stdout");
   assert.equal(after.status, 0, after.stderr);
-  assert.equal(after.stdout, expected);
+  assert.equal(after.stdout, expected, "adding only the matching release tag must preserve the rendered bytes");
   const check = f.run("changelog:check");
   assert.equal(check.status, 0, check.stderr);
   const preview = f.run("changelog:check", "--stdout");
@@ -65,12 +74,20 @@ test("empty pending work stays byte-identical before and after the matching rele
   assert.equal(notes.status, 0, notes.stderr);
   assert.equal(notes.stdout, expected.slice(0, expected.indexOf("## 2026.11.4")).trimEnd() + "\n");
   assert.equal(readFileSync(join(f.root, "step-summary.md"), "utf8"), notes.stdout);
-  const noGit = await fixture(t, false);
+}
+
+test("empty pending work stays byte-identical before and after the matching release tag", async t => {
+  await assertEmptyReleaseIsStable(t, false);
+  const noGit = await fixture(t, { git: false });
   writeFileSync(join(noGit.root, "CHANGELOG.md"), "Keep this artifact.\n");
   const refused = noGit.run();
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /git|repository/i);
   assert.equal(readFileSync(join(noGit.root, "CHANGELOG.md"), "utf8"), "Keep this artifact.\n");
+});
+
+test("empty pending work stays byte-identical with a release-prepared date fallback", async t => {
+  await assertEmptyReleaseIsStable(t, true);
 });
 
 test("pending-only drift passes read-only, but strict and versioned checks fail", async t => {
@@ -142,10 +159,15 @@ test("checked drift preserves the normalized step summary without writing the ch
 
 test("output overrides use generator aliases and last-option precedence without touching the default artifact", async t => {
   const f = await fixture(t);
+  const output = join(f.root, "CHANGELOG.md");
+  // Alternate destinations share the committed canonical history.
+  const expected = "# Changelog\n\n## 2026.11.5 - 2026-11-05\n\nNo changes.\n";
+  writeFileSync(output, expected);
+  f.runGit("add", "CHANGELOG.md");
   f.commit();
   f.runGit("tag", "v2026.11.05");
   assert.equal(f.run().status, 0);
-  const output = join(f.root, "CHANGELOG.md"), expected = readFileSync(output, "utf8");
+  assert.equal(readFileSync(output, "utf8"), expected);
   writeFileSync(output, "Preserve default artifact.\n");
   const cases = [
     { args: ["-o", "short.md"], file: "short.md" },
@@ -191,9 +213,12 @@ test("forwarded pm arguments retain flag-shaped values instead of enabling wrapp
   const f = await fixture(t);
   f.commit();
   f.runGit("tag", "v2026.11.05");
+  // Give tag verification a reachable remote inside the fixture so stderr isolates the PM refusal.
+  f.runGit("remote", "add", "origin", ".");
   writeFileSync(join(f.root, "CHANGELOG.md"), "Preserve default artifact.\n");
   const refused = f.run("changelog:full", "--pm-arg", "--github-step-summary");
   assert.notEqual(refused.status, 0);
+  assert.equal(refused.stdout, "");
   const diagnostic = JSON.parse(refused.stderr) as { code: string; refusal: { surface: string } };
   assert.equal(diagnostic.code, "unknown_option");
   assert.equal(diagnostic.refusal.surface, "--github-step-summary");
