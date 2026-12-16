@@ -1,0 +1,21 @@
+id: pm-gantt-chart-github-072477cd0a70-315
+title: Daily Release workflow is failing
+description: "GH issue #315: https://github.com/unbraind/pm-gantt-chart/issues/315 · author @github-actions[bot] · created 2026-12-15T23:38:21Z · updated 2026-12-15T23:38:56Z"
+type: Issue
+status: open
+priority: 2
+tags[3]: "gh:unbraind/pm-gantt-chart#315","github_author:github-actions[bot]",release-failure
+created_at: "2026-12-15T23:38:21Z"
+updated_at: "2026-12-16T12:36:14.993Z"
+author: pm-github
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-15T23:38:21Z"
+github_link_only: false
+github_number: 315
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-15T23:38:56Z"
+github_url: "https://github.com/unbraind/pm-gantt-chart/issues/315"
+body: "The `release` job of the Daily Release workflow failed.\n\n- Failing job: `release`\n- Run URL: https://github.com/unbraind/pm-gantt-chart/actions/runs/49673642619\n- Commit: fab165034948b3939974ef7998701ff230fceb27\n- Date (UTC): 2026-12-15T23:38:18Z"
