@@ -2,12 +2,17 @@ id: pm-gantt-chart-github-072477cd0a70-313
 title: Keep changelog output-override fixtures passing on the 2026.12.12 toolchain bump
 description: "GH issue #313: https://github.com/unbraind/pm-gantt-chart/issues/313 · author @unbraind · created 2026-12-15T17:34:49Z · updated 2026-12-15T17:35:24Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[3]: "gh:unbraind/pm-gantt-chart#313","github_author:unbraind",release-failure
 created_at: "2026-12-15T17:34:49Z"
-updated_at: "2026-12-16T05:45:56.338Z"
+updated_at: "2026-12-16T06:00:15.727Z"
+closed_at: "2026-12-16T06:00:15.696Z"
+completed_at: "2026-12-16T06:00:15.696Z"
 author: pm-github
+resolution: Implemented and merged in #316 (3f615aa).
+expected_result: The change described by this item is on main.
+actual_result: "Merged in #316 as 3f615aa; checks successful at head 23ec529: CodeQL, codeql, test (22.18.0), test (26)."
 comments[4]{created_at,author,text}:
   "2026-12-16T05:21:53.451Z",codex-agent,"Daily Release run 49673642619 fails the empty-pending byte-identity test before comparison. The prepare workflow rewrites release hooks to use --date-fallback 2026-12-15, which differs from the synthetic release date asserted by the fixture. Checking the exact Dependabot head and its original 2026.12.12 failure surfaces."
   "2026-12-16T05:26:34.112Z",codex-agent,"Confirmed current PR #310 fails the output override and forwarded PM cases on 2026.12.15. The empty-pending case passes the checked-in manifest, and fails with the release-prepared date fallback under both the workflow and the 2026.12.15 toolchain. The fixture now commits a published changelog with a real bullet, verifies tags against a local remote, and exercises version-derived and workflow-pinned dates while retaining the pre-tag and post-tag byte comparison."
@@ -20,6 +25,7 @@ tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
 docs[2]{path,scope,note}:
   CHANGELOG.md,project,Published sections audited against the npm tarball
   README.md,project,Changelog launcher and output option contract
+close_reason: "Delivered by #316 \"Keep changelog fixtures stable across release toolchains\" (merged as 3f615aa). Checks successful at the PR head 23ec529: CodeQL, codeql, test (22.18.0), test (26)."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-15T17:34:49Z"
