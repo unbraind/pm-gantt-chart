@@ -1,10 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2026.12.17 - 2026-12-17
 
-### Fixed
-
-- Keep changelog output-override fixtures passing on the 2026.12.12 toolchain bump ([pm-gantt-chart-github-072477cd0a70-313](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-github-072477cd0a70-313.toon))
+No changes.
 
 ## 2026.12.16 - 2026-12-16
 
