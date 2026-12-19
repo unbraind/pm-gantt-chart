@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.19 - 2026-12-19
+
+### Fixed
+
+- Keep changelog output-override fixtures passing on the 2026.12.12 toolchain bump ([pm-gantt-chart-github-072477cd0a70-313](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-github-072477cd0a70-313.toon))
+
+### Dependencies
+
+- Bump @babel/eslint-parser ([#324](https://github.com/unbraind/pm-gantt-chart/pull/324))
+
 ## 2026.12.18 - 2026-12-18
 
 ### Closed
