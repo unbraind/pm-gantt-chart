@@ -1,0 +1,20 @@
+id: pm-gantt-chart-6che
+title: Adopt the tag-continuation release caller so a merged release can publish after main moves
+description: "The 2026.12.20 release commit (#331, 653a037) merged at 06:40Z, and the gated issue sync (#332) landed 10 minutes later. The scheduled reconciliation then refused to publish: 'Release caller cannot accept tag dispatch ... publication-commit must be declared as an optional string workflow_dispatch input ... release-enabled rejects operand github.ref == refs/heads/main'. pm-ops v2026.12.16's validator reports both gaps for the legacy caller: moved-main continuation unavailable (no publication-commit input) and tag continuation disabled (main-only release-enabled)."
+type: Issue
+status: in_progress
+priority: 1
+tags: []
+created_at: "2026-12-20T11:21:21.110Z"
+updated_at: "2026-12-20T11:21:34.261Z"
+assignee: claude-orchestrator
+author: claude-orchestrator
+acceptance_criteria: "pm-ops v2026.12.16 scripts/release-caller.ts reports no capability notes for the caller.; test/release-workflow.test.ts asserts the new input and release-enabled value and passes.; After merge, the hourly reconciliation publishes pm-gantt-chart 2026.12.20 at commit 653a037."
+comments[1]{created_at,author,text}:
+  "2026-12-20T11:21:34.261Z",claude-orchestrator,"Evidence: pm-ops v2026.12.16 scripts/release-caller.ts prints two capability notes for main's caller (moved-main continuation unavailable; tag continuation disabled) and none for the edited caller. node --test test/release-workflow.test.ts: 8/8 pass. Reference shape: pm-rl's caller on the same pin."
+files[2]{path,scope}:
+  .github/workflows/release.yml,project
+  test/release-workflow.test.ts,project
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  node --test test/release-workflow.test.ts,project,300,claude-orchestrator,"2026-12-20T11:21:31.605Z",local_mutation,ci/adopt-tag-continuation-caller
+body: "Add the publication-commit workflow_dispatch input from pm-ops' released caller template. Widen release-enabled to the accepted repository-and-ref form, so the retained release receipt can publish v2026.12.20 at its protected merge on the next reconciliation. Tracks pm-ops#341 for this repository."
