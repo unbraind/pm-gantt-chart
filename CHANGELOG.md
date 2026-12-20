@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.20 - 2026-12-20
+
+### Dependencies
+
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#330](https://github.com/unbraind/pm-gantt-chart/pull/330))
+- Bump the pm-github-workflows group with 2 updates ([#329](https://github.com/unbraind/pm-gantt-chart/pull/329))
+
 ## 2026.12.19 - 2026-12-19
 
 ### Fixed
