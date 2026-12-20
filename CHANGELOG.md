@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Adopt the tag-continuation release caller so a merged release can publish after main moves ([pm-gantt-chart-6che](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-6che.toon))
+
 ## 2026.12.20 - 2026-12-20
 
 ### Closed
