@@ -1,0 +1,24 @@
+id: pm-gantt-chart-github-072477cd0a70-327
+title: Daily Release workflow is failing
+description: "GH issue #327: https://github.com/unbraind/pm-gantt-chart/issues/327 · author @github-actions[bot] · state reason completed · created 2026-12-19T07:20:28Z · updated 2026-12-19T11:07:03Z"
+type: Issue
+status: closed
+priority: 2
+tags[3]: "gh:unbraind/pm-gantt-chart#327","github_author:github-actions[bot]",release-failure
+created_at: "2026-12-19T07:20:28Z"
+updated_at: "2026-12-20T06:30:55.245Z"
+closed_at: "2026-12-19T11:07:03Z"
+completed_at: "2026-12-19T11:07:03Z"
+author: pm-github
+close_reason: "Closed on GitHub as completed on 2026-12-19T11:07:03Z"
+github_close_reason: "Closed on GitHub as completed on 2026-12-19T11:07:03Z"
+github_closed_at: "2026-12-19T11:07:03Z"
+github_created_at: "2026-12-19T07:20:28Z"
+github_link_only: false
+github_number: 327
+github_release: ""
+github_state: closed
+github_state_reason: completed
+github_updated_at: "2026-12-19T11:07:03Z"
+github_url: "https://github.com/unbraind/pm-gantt-chart/issues/327"
+body: "The `release` job of the Daily Release workflow failed.\n\n- Failing job: `release`\n- Run URL: https://github.com/unbraind/pm-gantt-chart/actions/runs/50457076939\n- Commit: 2647b9e28afdc2ee70368d8736bd9d8c9c6dba5e\n- Date (UTC): 2026-12-19T07:20:26Z\n\n\n---\n\n### GitHub comments (4)\n\n> **@coderabbitai[bot]** (2026-12-19T07:21:00Z)\n>\n> <!-- coderabbit-ai-generated:v1 -->\n> \n> <!-- This is an auto-generated issue plan by CodeRabbit -->\n> <details>\n> <summary>🔗 Related PRs</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> unbraind/pm-gantt-chart#239 - ci: finish reusable release caller cleanup [closed]\n> </dd>\n> </dl>\n> </details>\n> \n> ---\n> <details>\n> <summary>📝 Issue Planner</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> <sub>Check the box below or use the `@coderabbitai plan` command to generate an implementation plan and prompts that you can use with your favorite coding assistant.</sub>\n> \n> - [ ] <!-- {\"checkboxId\":\"8d4f2b9c-3e1a-4f7c-a9b2-d5e8f1c4a7b9\"} --> Create Plan\n> </dd>\n> </dl>\n> </details>\n> \n> \n> ---\n> <details>\n> <summary> 🧪 Issue enrichment is currently in open beta.</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> \n> You can configure auto-planning by selecting labels in the issue_enrichment configuration.\n> \n> To disable automatic issue enrichment, add the following to your `.coderabbit.yaml`:\n> ```yaml\n> issue_enrichment:\n>   auto_enrich:\n>     enabled: false\n> ```\n> </dd>\n> </dl>\n> </details>\n> \n> 💬 Have feedback or questions? Drop into our [discord](https://discord.gg/coderabbit)!\n\n> **@unbraind** (2026-12-19T07:32:32Z)\n>\n> The first failure did not retire the candidate: [job 155687955140](https://github.com/unbraind/pm-gantt-chart/actions/runs/50457076939/job/155687955140) ran at `2647b9e28afdc2ee70368d8736bd9d8c9c6dba5e` and retained the active receipt. The [next reconcile job](https://github.com/unbraind/pm-gantt-chart/actions/runs/50459386556/job/155695198345), triggered at `89f36c8892a8bd2375b1fafc9cee1543298cd21b`, explicitly retired the unpublished candidate; the linked [receipt on #326](https://github.com/unbraind/pm-gantt-chart/pull/326#issuecomment-7863169073) reports a mismatch between preparation and the squash parent, tree or package version. npm still reported `2026.12.18` when checked. The next verification is a fresh daily preparation from the previous published tag, not a rerun of the first job against its now-stale commit.\n\n> **@github-actions[bot]** (2026-12-19T07:32:33Z)\n>\n> The `release` job of the Daily Release workflow failed.\n> \n> - Failing job: `release`\n> - Run URL: https://github.com/unbraind/pm-gantt-chart/actions/runs/50459386556\n> - Commit: 89f36c8892a8bd2375b1fafc9cee1543298cd21b\n> - Date (UTC): 2026-12-19T07:32:31Z\n> \n\n> **@unbraind** (2026-12-19T11:07:02Z)\n>\n> Recovered: release candidate #326 was retired as stranded after the gated sync #325 landed while the release was in flight. A fresh preparation (run 50464642048) opened #328, which merged and published pm-gantt-chart 2026.12.19 to npm with tag v2026.12.19 (f28c1b8). All 105 sections in the npm CHANGELOG.md are identical to main, so no published section was lost. The 2026.12.19 section lists pm-gantt-chart-github-072477cd0a70-313 exactly once."
