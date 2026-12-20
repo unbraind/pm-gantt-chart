@@ -43,6 +43,7 @@ test('caller grants the shared transaction permissions without workflow-level pr
 test('daily preparation and hourly reconciliation retain the canonical schedule and retirement opt-in', () => {
   assert.deepEqual(caller.on.schedule ?? [], [{"cron":"23 3 * * *"},{"cron":"41 * * * *"}]);
   assert.deepEqual(caller.on.workflow_dispatch.inputs['retire-unpublished'], { description: 'Retire only owned untouched unpublished intent', type: 'boolean', default: false });
+  assert.deepEqual(caller.on.workflow_dispatch.inputs['publication-commit'], { description: 'Protected merge SHA supplied by automated tag continuation', type: 'string', required: false });
   assert.equal(caller.jobs.release.with['reconcile-only'], "${{ (github.event_name == 'schedule' && github.event.schedule == '41 * * * *') || inputs.retire-unpublished == true }}");
   assert.equal(caller.jobs.release.with['retire-unpublished'], "${{ github.event_name == 'workflow_dispatch' && inputs.retire-unpublished == true }}");
 });
@@ -66,7 +67,7 @@ test('package-owned approval and preparation inputs are preserved', () => {
   assert.deepEqual(caller.jobs.release.with, {
   "reconcile-only": "${{ (github.event_name == 'schedule' && github.event.schedule == '41 * * * *') || inputs.retire-unpublished == true }}",
   "retire-unpublished": "${{ github.event_name == 'workflow_dispatch' && inputs.retire-unpublished == true }}",
-  "release-enabled": "${{ github.ref == 'refs/heads/main' }}",
+  "release-enabled": "${{ github.repository == 'unbraind/pm-gantt-chart' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}",
   "alert-script": "release:alert",
   "node-version": "22.18.0"
 });
