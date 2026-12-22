@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.22 - 2026-12-22
+
+### Closed
+
+- Closed: Daily Release workflow is failing ([pm-gantt-chart-github-072477cd0a70-333](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-github-072477cd0a70-333.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 3 updates ([#339](https://github.com/unbraind/pm-gantt-chart/pull/339))
+
 ## 2026.12.21 - 2026-12-21
 
 ### Fixed
