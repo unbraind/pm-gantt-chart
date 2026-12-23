@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.23 - 2026-12-23
+
+### Dependencies
+
+- Bump the pm-toolchain group with 3 updates ([#342](https://github.com/unbraind/pm-gantt-chart/pull/342))
+- Bump the codeql-action group across 1 directory with 2 updates ([#264](https://github.com/unbraind/pm-gantt-chart/pull/264))
+
 ## 2026.12.22 - 2026-12-22
 
 ### Closed
