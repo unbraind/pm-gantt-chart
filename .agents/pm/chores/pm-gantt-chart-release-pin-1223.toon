@@ -1,0 +1,26 @@
+id: pm-gantt-chart-release-pin-1223
+title: Recover releases whose heading day passed midnight UTC
+description: The Daily Release caller was still pinned to pm-ops v2026.12.16. Versions before v2026.12.17 cannot continue a release candidate whose heading day passed midnight UTC (unbraind/pm-ops#509).
+type: Chore
+status: closed
+priority: 2
+tags[2]: ci,release
+created_at: "2026-12-25T16:48:23.008Z"
+updated_at: "2026-12-25T16:48:53.434Z"
+deadline: "2026-12-27T00:00:00.000Z"
+closed_at: "2026-12-25T16:48:53.412Z"
+completed_at: "2026-12-25T16:48:53.412Z"
+author: claude-orchestrator
+estimated_minutes: 20
+acceptance_criteria: The caller pins v2026.12.23 and the release workflow tests pass.
+resolution: The caller pins the commit that 28 other packages release with.
+expected_result: A candidate from the previous day is continued.
+actual_result: The caller pins v2026.12.23; the caller contract tests pass. The next daily release is the first run with it.
+files[1]{path,scope}:
+  .github/workflows/release.yml,project
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  node --test test/release-workflow.test.ts test/compatibility-floor.test.ts,project,600,claude-orchestrator,"2026-12-25T16:48:24.516Z",local_mutation,chore/release-workflow-2026.12.23
+docs[1]{path,scope}:
+  docs/release-caller-rollout.md,project
+close_reason: "Fixed releases that stopped when their heading day passed midnight UTC, by moving the release workflow to pm-ops v2026.12.23."
+body: "The caller moves to v2026.12.23, the commit that 28 other packages already release with. This was the last caller without the fix from the rollout in unbraind/pm-ops#510."
