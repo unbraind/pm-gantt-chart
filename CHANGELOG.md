@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.25 - 2026-12-25
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#346](https://github.com/unbraind/pm-gantt-chart/pull/346))
+
 ## 2026.12.24 - 2026-12-24
 
 ### Dependencies
