@@ -1,8 +1,8 @@
 # Pinned Daily Release rollout
 
-This package delegates release execution to pm-ops v2026.11.14 at
-`7687a35d7522482bd8361d60dbc2589e9afbc81c`. The package uses the matching
-released pm-ops validator and explicitly permits empty changelog sections in
+This package delegates release execution to the pm-ops release that
+`.github/workflows/release.yml` pins by commit. The package uses the released
+pm-ops validator and explicitly permits empty changelog sections in
 generation, checking and release notes. Dependabot covers the SHA through its
 root github-actions ecosystem.
 
