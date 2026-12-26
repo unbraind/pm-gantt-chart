@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "repository": "unbraind/pm-gantt-chart",
-  "baseSha": "9e7ee4db56093fefb193af1cdbfedeb481f1e784",
-  "version": "2026.12.25",
-  "runId": 51736994122,
+  "baseSha": "c6f7e12d8a1dda21c3989e5b5bec894f28a304a1",
+  "version": "2026.12.26",
+  "runId": 51907157223,
   "runAttempt": 1,
   "configDigest": "a07e2deabf5bb731b11c2ec72a8c6cddf5521bc19863eaf74b357e59d3eead9a"
 }
