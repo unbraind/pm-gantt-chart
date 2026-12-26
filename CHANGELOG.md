@@ -1,11 +1,15 @@
 # Changelog
 
-## Unreleased
+## 2026.12.26 - 2026-12-26
 
 ### Other
 
 - Adopt the released reusable Daily Release caller ([pm-gantt-chart-release-caller-rollout](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/tasks/pm-gantt-chart-release-caller-rollout.toon))
 - Recover releases whose heading day passed midnight UTC ([pm-gantt-chart-release-pin-1223](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/chores/pm-gantt-chart-release-pin-1223.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#349](https://github.com/unbraind/pm-gantt-chart/pull/349))
 
 ## 2026.12.25 - 2026-12-25
 
