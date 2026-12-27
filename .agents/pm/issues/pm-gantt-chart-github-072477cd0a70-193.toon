@@ -6,7 +6,7 @@ status: closed
 priority: 2
 tags[3]: "gh:unbraind/pm-gantt-chart#193","github_author:github-actions[bot]",release-failure
 created_at: "2026-10-27T10:25:28Z"
-updated_at: "2026-11-08T07:27:29.954Z"
+updated_at: "2026-12-27T07:21:34.976Z"
 closed_at: "2026-11-02T09:26:38Z"
 completed_at: "2026-11-02T09:26:38Z"
 author: pm-github
@@ -17,7 +17,7 @@ github_closed_at: "2026-11-02T09:26:38Z"
 github_created_at: "2026-10-27T10:25:28Z"
 github_link_only: false
 github_number: 193
-github_release: v2026.11.03
+github_release: ""
 github_state: closed
 github_state_reason: completed
 github_updated_at: "2026-11-02T09:26:38Z"
