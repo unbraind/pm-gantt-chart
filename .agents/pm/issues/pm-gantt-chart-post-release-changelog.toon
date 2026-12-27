@@ -6,7 +6,7 @@ status: closed
 priority: 2
 tags[3]: "gh:unbraind/pm-gantt-chart#214","github_author:unbraind",release-failure
 created_at: "2026-11-05T15:16:09Z"
-updated_at: "2026-11-08T07:27:29.927Z"
+updated_at: "2026-12-27T07:21:35.064Z"
 closed_at: "2026-11-07T02:37:33Z"
 completed_at: "2026-11-07T02:37:33Z"
 author: codex-sol
@@ -42,7 +42,7 @@ github_closed_at: "2026-11-07T02:37:33Z"
 github_created_at: "2026-11-05T15:16:09Z"
 github_link_only: false
 github_number: 214
-github_release: v2026.11.07
+github_release: ""
 github_state: closed
 github_state_reason: completed
 github_updated_at: "2026-11-07T02:37:33Z"
