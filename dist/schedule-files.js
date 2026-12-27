@@ -8,7 +8,10 @@ class ScheduleFileError extends Error {
 function reasonOf(error) {
     if (error instanceof ScheduleFileError)
         return error.message;
-    return error.code === "ENOENT" ? "The file does not exist." : "The file cannot be read.";
+    const code = error.code;
+    if (code === "ENOENT")
+        return "The file does not exist.";
+    return code === "EACCES" || code === "EPERM" ? "You are not allowed to read the file." : "The file cannot be read.";
 }
 /** Decode strictly, so a damaged file is refused and not repaired in silence. */
 function parseJson(bytes) {

@@ -68,6 +68,10 @@ test("all file readers enforce bounds on open descriptors even when input grows 
     };
     refused(undefined, "No file is given."); refused("", "No file is given."); refused(root, "This is not a file."); refused(join(root, "absent"), "The file does not exist.");
     refused("name\0", "The file cannot be read.");
+    const open = Object.getOwnPropertyDescriptor(fs, "openSync")!;
+    Object.defineProperty(fs, "openSync", { ...open, value() { throw Object.assign(new Error("denied"), { code: "EACCES" }); } }); syncBuiltinESMExports();
+    try { refused(file, "You are not allowed to read the file."); }
+    finally { Object.defineProperty(fs, "openSync", open); syncBuiltinESMExports(); }
     writeFileSync(file, Buffer.from([0xc0, 0xaf])); refused(file, "The file is not valid JSON in UTF-8.");
     writeFileSync(file, "{broken"); refused(file, "The file is not valid JSON in UTF-8.");
     writeFileSync(file, `${" ".repeat(limit - 2)}{}`); assert.ok(readScheduleFile(file, kind).ok);

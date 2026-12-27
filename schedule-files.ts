@@ -11,7 +11,9 @@ class ScheduleFileError extends Error {}
 /** Say why a file cannot be used, without repeating its content. */
 function reasonOf(error: unknown): string {
   if (error instanceof ScheduleFileError) return error.message;
-  return (error as NodeJS.ErrnoException).code === "ENOENT" ? "The file does not exist." : "The file cannot be read.";
+  const code = (error as NodeJS.ErrnoException).code;
+  if (code === "ENOENT") return "The file does not exist.";
+  return code === "EACCES" || code === "EPERM" ? "You are not allowed to read the file." : "The file cannot be read.";
 }
 
 /** Decode strictly, so a damaged file is refused and not repaired in silence. */
