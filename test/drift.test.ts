@@ -318,7 +318,9 @@ test("packed CLI snapshot/drift work without git and leave the SDK tracker uncha
     assert.equal(captured.ok, true);
     const compared = (await harness.runCommand({ command: "gantt drift", pmRoot, options: { before: beforeFile, after: afterFile, limit: "1" } })).result as ScheduleDriftResult;
     assert.ok(compared.ok); assert.equal(compared.moved[0].deltaDays, 1);
-    for (const options of [{ before: "", after: afterFile }, {}, { before: beforeFile }, { before: root, after: afterFile }, { before: beforeFile, after: afterFile, limit: "Infinity" }]) {
+    await assert.rejects(harness.runCommand({ command: "gantt drift", pmRoot, options: {} }), { code: "missing_required_option" });
+    await assert.rejects(harness.runCommand({ command: "gantt drift", pmRoot, options: { before: beforeFile } }), { code: "missing_required_option" });
+    for (const options of [{ before: "", after: afterFile }, { before: root, after: afterFile }, { before: beforeFile, after: afterFile, limit: "Infinity" }]) {
       const receipt = await harness.runCommand({ command: "gantt drift", pmRoot, options });
       const value = receipt.result as ScheduleDriftResult & { moved: unknown[]; remediation: string };
       assert.equal(receipt.exitCode, 2);
@@ -338,7 +340,7 @@ test("packed CLI snapshot/drift work without git and leave the SDK tracker uncha
       assert.deepEqual(diagnostic.moved, []);
       assertTypedRefusal((await harness.runCommand({ command: "gantt drift", pmRoot, options: { before: beforeFile, after: afterFile } })).result as ScheduleDriftResult, "invalid_estimate");
     }
-    assert.equal(((await harness.runCommand({ command: "gantt snapshot", pmRoot, options: {} })).result as ScheduleDriftResult).ok, false);
+    await assert.rejects(harness.runCommand({ command: "gantt snapshot", pmRoot, options: {} }), { code: "missing_required_option" });
     writeFileSync(file, JSON.stringify(controls));
     assertTypedRefusal((await harness.runCommand({ command: "gantt snapshot", pmRoot: join(root, "absent"), options: { scenarios: file } })).result as ScheduleDriftResult, "invalid_estimate");
     writeFileSync(file, "{}"); assert.equal(((await harness.runCommand({ command: "gantt snapshot", pmRoot, options: { scenarios: file } })).result as ScheduleDriftResult).ok, false);
@@ -372,7 +374,7 @@ test("packed drift preserves snapshot diagnostics and successful read controls",
         assert.equal(diagnostic.ok, false);
         assert.equal(diagnostic.code, "invalid_estimate");
         assert.ok(diagnostic.message.includes(`--${side}`), diagnostic.message);
-        assert.match(diagnostic.remedy, /readable regular JSON files no larger than 16777216 bytes for snapshot/);
+        assert.match(diagnostic.remedy, /JSON file of at most 16777216 bytes/);
         assert.equal(diagnostic.remediation, diagnostic.remedy);
         assert.deepEqual(diagnostic.moved, []);
         for (const json of [true, false]) {

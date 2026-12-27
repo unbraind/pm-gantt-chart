@@ -119,16 +119,21 @@ test("calibration packed command emits compact TOON/JSON and typed refusals with
   assert.match(toon.stdout, /sampleCount: 1/);
   const refused = invoke(["gantt", "calibrate", "--json"]);
   assert.equal(refused.status, 2);
-  assert.match(refused.stdout + refused.stderr, /invalid_estimate/);
+  assert.match(refused.stdout + refused.stderr, /'--type'/);
+  for (const [command, option] of [["waiting", "waits"], ["resources", "scenarios"], ["snapshot", "scenarios"], ["drift", "before"], ["uncertainty", "from"], ["repair", "from"]]) {
+    const missing = invoke(["gantt", command]);
+    assert.deepEqual([missing.status, missing.stderr.split("\n")[0]], [2, `Error: Missing required option '--${option}' for extension command 'gantt ${command}'.`]);
+  }
+  const absent = invoke(["gantt", "waiting", "--waits", "absent.json", "--json"]);
+  assert.equal(absent.status, 2);
+  assert.match(absent.stdout, /"message": "--waits: The file does not exist\."/);
   assert.equal(snapshot(pmRoot), before);
   const harness = await createExtensionTestHarness(extension, { capabilities: ["commands", "schema", "importers", "preflight"] });
   const bounded = await harness.runCommand({ command: "gantt calibrate", pmRoot, options: { type: "Task", minimumSamples: "1", limit: "1" } });
   assert.equal(success(bounded.result as DurationCalibrationResult).evidence.sampleCount, 1);
   const defaults = await harness.runCommand({ command: "gantt calibrate", pmRoot, options: { type: "Task", "minimum-samples": "1" } });
   assert.equal(success(defaults.result as DurationCalibrationResult).evidence.sampleCount, 1);
-  const invalid = await harness.runCommand({ command: "gantt calibrate", pmRoot });
-  assert.equal(invalid.exitCode, 2);
-  assertTypedRefusal(invalid.result as DurationCalibrationResult, "invalid_estimate");
+  await assert.rejects(harness.runCommand({ command: "gantt calibrate", pmRoot }), { code: "missing_required_option", exitCode: 2 });
 });
 
 test("500 seeded model operation sequences preserve SDK state, old-input replays, CRLF and relationships", async (t) => {

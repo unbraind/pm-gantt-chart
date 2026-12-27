@@ -203,7 +203,8 @@ test("packed CLI runs TOON/JSON and revision-checked selection in a real tracker
       const receipt = await harness.runCommand({ command: "gantt resources", pmRoot, options: { scenarios: file } });
       assert.equal(receipt.exitCode, 2);
     }
-    for (const options of [{}, { scenarios: root }, { scenarios: join(root, "missing") }]) {
+    await assert.rejects(harness.runCommand({ command: "gantt resources", pmRoot, options: {} }), { code: "missing_required_option" });
+    for (const options of [{ scenarios: root }, { scenarios: join(root, "missing") }]) {
       const receipt = await harness.runCommand({ command: "gantt resources", pmRoot, options }); assert.equal(receipt.exitCode, 2);
     }
     writeFileSync(file, JSON.stringify(changedControls));

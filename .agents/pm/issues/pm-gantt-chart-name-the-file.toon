@@ -1,0 +1,26 @@
+id: pm-gantt-chart-name-the-file
+title: A missing or unreadable file is reported without its option or its reason
+description: "pm gantt waiting, resources, snapshot, drift, uncertainty, repair and calibrate need options that were described as required but not declared so. Without them the answer was: Cannot read bounded schedule input. The same text appeared for a file that does not exist, is too large or is not JSON."
+type: Issue
+status: closed
+priority: 2
+tags[2]: errors,gantt
+created_at: "2026-12-27T18:01:40.394Z"
+updated_at: "2026-12-27T18:01:46.455Z"
+closed_at: "2026-12-27T18:01:45.761Z"
+completed_at: "2026-12-27T18:01:45.761Z"
+author: claude-orchestrator
+acceptance_criteria: pm names the missing option; the help marks it as required; a file error names the option and the reason
+repro_steps: Run pm gantt waiting without options
+resolution: "Eleven options are declared as required, so pm refuses the call and names the option; file errors say what is wrong and with which option"
+expected_result: The answer says what to do
+actual_result: Tests run each command without its option through the installed package
+files[4]{path,scope}:
+  index.ts,project
+  schedule-files.ts,project
+  test/calibration.test.ts,project
+  test/schedule-boundaries.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test test/schedule-boundaries.test.ts test/calibration.test.ts,project,claude-orchestrator,"2026-12-27T18:01:45.036Z",local_mutation,fix/name-the-file
+close_reason: Missing options and file errors are named
+body: ""
