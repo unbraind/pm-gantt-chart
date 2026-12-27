@@ -5,15 +5,34 @@ import { SCHEDULE_FILE_MAX_BYTES } from "./duration-input.ts";
 /** JSON transport categories retain small control bounds while accepting complete saved snapshots. */
 export type ScheduleFileKind = "controls" | "estimates" | "snapshot";
 
+/** A reason that a reader can act on. */
+class ScheduleFileError extends Error {}
+
+/** Say why a file cannot be used, without repeating its content. */
+function reasonOf(error: unknown): string {
+  if (error instanceof ScheduleFileError) return error.message;
+  return (error as NodeJS.ErrnoException).code === "ENOENT" ? "The file does not exist." : "The file cannot be read.";
+}
+
+/** Decode strictly, so a damaged file is refused and not repaired in silence. */
+function parseJson(bytes: Buffer): unknown {
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes)) as unknown;
+  } catch {
+    throw new ScheduleFileError("The file is not valid JSON in UTF-8.");
+  }
+}
+
 /** Read at most the declared budget plus one byte, including when a file grows after opening. */
 export function readScheduleFile(raw: unknown, kind: ScheduleFileKind = "controls") {
   const limit = kind === "snapshot" ? SCHEDULE_FILE_MAX_BYTES : kind === "estimates" ? 65536 : 262144;
   try {
-    if (typeof raw !== "string" || raw.length === 0) throw new Error("File required");
+    if (typeof raw !== "string" || raw.length === 0) throw new ScheduleFileError("No file is given.");
     const fd = openSync(resolve(raw), constants.O_RDONLY | constants.O_NONBLOCK);
     try {
       const stat = fstatSync(fd);
-      if (!stat.isFile() || stat.size > limit) throw new Error("Bounded regular file required");
+      if (!stat.isFile()) throw new ScheduleFileError("This is not a file.");
+      if (stat.size > limit) throw new ScheduleFileError("The file is too large.");
       const buffer = Buffer.alloc(Math.min(limit + 1, 65536)), chunks: Buffer[] = [];
       let used = 0;
       while (used <= limit) {
@@ -21,12 +40,11 @@ export function readScheduleFile(raw: unknown, kind: ScheduleFileKind = "control
         if (count === 0) break;
         chunks.push(Buffer.from(buffer.subarray(0, count))); used += count;
       }
-      if (used > limit) throw new Error("File exceeded its byte budget during reading");
-      const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(Buffer.concat(chunks, used));
-      return { ok: true as const, value: JSON.parse(text) as unknown };
+      if (used > limit) throw new ScheduleFileError("The file is too large.");
+      return { ok: true as const, value: parseJson(Buffer.concat(chunks, used)) };
     } finally { closeSync(fd); }
-  } catch {
-    return { ok: false as const, code: "invalid_estimate" as const, message: "Cannot read bounded schedule input.",
-      remedy: `Provide readable regular JSON files no larger than ${limit} bytes for ${kind}; do not truncate saved snapshots.` };
+  } catch (error) {
+    return { ok: false as const, code: "invalid_estimate" as const, message: reasonOf(error),
+      remedy: `Pass a JSON file of at most ${limit} bytes; do not shorten saved snapshots.` };
   }
 }

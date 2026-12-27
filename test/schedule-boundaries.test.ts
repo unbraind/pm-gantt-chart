@@ -61,17 +61,23 @@ test("all file readers enforce bounds on open descriptors even when input grows 
   const root = mkdtempSync(join(tmpdir(), "gantt-bounded-files-")); t.after(() => rmSync(root, { recursive: true, force: true }));
   const file = join(root, "input.json");
   for (const [kind, limit] of [["controls", 262144], ["estimates", 65536], ["snapshot", SCHEDULE_FILE_MAX_BYTES]] as const) {
-    for (const raw of [undefined, "", root, join(root, "absent")]) assertTypedRefusal(readScheduleFile(raw, kind), "invalid_estimate");
-    writeFileSync(file, Buffer.from([0xc0, 0xaf])); assertTypedRefusal(readScheduleFile(file, kind), "invalid_estimate");
-    writeFileSync(file, "{broken"); assertTypedRefusal(readScheduleFile(file, kind), "invalid_estimate");
+    /** Require a typed refusal that says what is wrong with the file. */
+    const refused = (raw: unknown, message: string) => {
+      const result = readScheduleFile(raw, kind); assertTypedRefusal(result, "invalid_estimate");
+      assert.deepEqual(result.ok ? {} : { message: result.message, remedy: result.remedy }, { message, remedy: `Pass a JSON file of at most ${limit} bytes; do not shorten saved snapshots.` });
+    };
+    refused(undefined, "No file is given."); refused("", "No file is given."); refused(root, "This is not a file."); refused(join(root, "absent"), "The file does not exist.");
+    refused("name\0", "The file cannot be read.");
+    writeFileSync(file, Buffer.from([0xc0, 0xaf])); refused(file, "The file is not valid JSON in UTF-8.");
+    writeFileSync(file, "{broken"); refused(file, "The file is not valid JSON in UTF-8.");
     writeFileSync(file, `${" ".repeat(limit - 2)}{}`); assert.ok(readScheduleFile(file, kind).ok);
-    appendFileSync(file, " "); assertTypedRefusal(readScheduleFile(file, kind), "invalid_estimate");
+    appendFileSync(file, " "); refused(file, "The file is too large.");
     writeFileSync(file, "{}");
     const original = Object.getOwnPropertyDescriptor(fs, "fstatSync")!, stat = fs.fstatSync;
     Object.defineProperty(fs, "fstatSync", { ...original, value(fd: number) {
       const before = stat(fd); appendFileSync(file, " ".repeat(limit)); return before;
     } }); syncBuiltinESMExports();
-    try { assertTypedRefusal(readScheduleFile(file, kind), "invalid_estimate"); }
+    try { refused(file, "The file is too large."); }
     finally { Object.defineProperty(fs, "fstatSync", original); syncBuiltinESMExports(); }
   }
 });

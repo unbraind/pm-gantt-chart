@@ -241,7 +241,8 @@ test("real non-git tracker: packed JSON/TOON CLI, typed remedies, SDK harness an
       const receipt = await harness.runCommand({ command: "gantt uncertainty", pmRoot, options: controls });
       assert.equal((receipt.result as CompletionIntervalResult).ok, true);
     }
-    for (const controls of [{}, { ...base, seed: "" }, { ...base, quantiles: "" }, { ...base, samples: "0" }, { ...base, estimates: join(root, "absent") }, { ...base, estimates: root }]) {
+    await assert.rejects(harness.runCommand({ command: "gantt uncertainty", pmRoot, options: {} }), { code: "missing_required_option" });
+    for (const controls of [{ ...base, seed: "" }, { ...base, quantiles: "" }, { ...base, samples: "0" }, { ...base, estimates: join(root, "absent") }, { ...base, estimates: root }]) {
       const receipt = await harness.runCommand({ command: "gantt uncertainty", pmRoot, options: controls });
       const data = receipt.result as CompletionIntervalResult & { remediation: string };
       assert.equal(data.ok, false);

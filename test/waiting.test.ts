@@ -211,7 +211,8 @@ test("packed command and SDK preview preserve ownership without git or a git exe
     const harness = await createExtensionTestHarness(extension, { capabilities: ["commands", "schema", "importers", "preflight"] });
     const source = await harness.runCommand({ command: "gantt waiting", pmRoot, options: { waits: input } });
     assert.deepEqual(source.result, result);
-    for (const options of [{}, { waits: root }, { waits: join(root, "missing.json") }]) {
+    await assert.rejects(harness.runCommand({ command: "gantt waiting", pmRoot, options: {} }), { code: "missing_required_option" });
+    for (const options of [{ waits: root }, { waits: join(root, "missing.json") }]) {
       const receipt = await harness.runCommand({ command: "gantt waiting", pmRoot, options }); assert.equal(receipt.exitCode, 2);
     }
     writeFileSync(input, JSON.stringify({ waits: { "waiting-a": { minMinutes: -1 } } }));

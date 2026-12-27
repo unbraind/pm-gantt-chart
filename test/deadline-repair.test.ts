@@ -247,7 +247,6 @@ test("minimal repairs: real no-git tracker, installed JSON/TOON CLI, typed refus
       [{ from: scenario.from, deadline: scenario.deadline, defer: "repair-b", forbid: "repair-a", "max-changes": "2" }, "ok"],
       [{ from: scenario.from, deadline: scenario.deadline, capacity: "repair-a=960=extra" }, "invalid_estimate"],
       [{ from: scenario.from, deadline: scenario.deadline, capacity: "repair-a=960", forbid: "repair-a" }, "no_allowed_repair"],
-      [{}, "invalid_estimate"],
       ...limitKeys.map((key): [Record<string, string>, "invalid_estimate"] => [{ from: scenario.from, deadline: scenario.deadline, capacity: "repair-a=960", [key]: "0" }, "invalid_estimate"]),
     ];
     for (const [options, expected] of cases) {
@@ -264,6 +263,7 @@ test("minimal repairs: real no-git tracker, installed JSON/TOON CLI, typed refus
         assert.equal(receipt.exitCode, 2);
       }
     }
+    await assert.rejects(harness.runCommand({ command: "gantt repair", pmRoot, options: {} }), { code: "missing_required_option", exitCode: 2 });
   } finally { process.env.PATH = originalPath; }
   assert.equal(snapshot(pmRoot), before, "items, settings, dependencies and append-only history stay byte-identical");
 });

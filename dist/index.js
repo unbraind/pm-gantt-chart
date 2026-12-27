@@ -2435,9 +2435,14 @@ function scheduleUsage(result) {
 function driftUsage(result) {
     return { ...scheduleUsage(result), moved: [] };
 }
+/** Read the file that an option names, and name the option when that fails. */
+function readFileOption(options, name, kind) {
+    const input = readScheduleFile(readOption(options, name), kind);
+    return input.ok ? input : { ...input, message: `--${name}: ${input.message}` };
+}
 /** Resource capture and evaluation share bounded controls and one certified native corpus read. */
 async function withResourceInputs(ctx, consume) {
-    const input = readScheduleFile(readOption(ctx.options, "scenarios"));
+    const input = readFileOption(ctx.options, "scenarios");
     if (!input.ok)
         return scheduleUsage(input);
     const corpus = await readDurationCorpus(ctx.pm_root);
@@ -2447,9 +2452,9 @@ async function withResourceInputs(ctx, consume) {
 }
 /** Load a bare or enveloped snapshot and identify the failing option in a file refusal. */
 function readDriftSnapshot(options, side) {
-    const input = readScheduleFile(readOption(options, side), "snapshot");
+    const input = readFileOption(options, side, "snapshot");
     if (!input.ok)
-        return driftUsage({ ...input, message: `Invalid --${side} snapshot. ${input.message}` });
+        return driftUsage(input);
     const value = input.value;
     const snapshot = isRecord(value) && Object.hasOwn(value, "snapshot") ? value.snapshot : value;
     return { ok: true, snapshot: snapshot };
@@ -2714,9 +2719,9 @@ export default defineExtension({
             read_output: { row_keys: [] },
             examples: ["pm gantt waiting --waits waits.json --json"],
             failure_hints: ["Supply a bounded JSON object with waits keyed by exact nonterminal ids; missing bounds remain unknown."],
-            flags: [{ long: "--waits", value_name: "file", description: "Required EffortWaitingOptions JSON file (maximum 256 KiB); default row limit 20, maximum 200." }],
+            flags: [{ long: "--waits", value_name: "file", required: true, description: "EffortWaitingOptions JSON file (maximum 256 KiB); default row limit 20, maximum 200." }],
             async run(ctx) {
-                const input = readScheduleFile(readOption(ctx.options, "waits"));
+                const input = readFileOption(ctx.options, "waits");
                 if (!input.ok)
                     return scheduleUsage(input);
                 const result = await previewEffortWaiting(ctx.pm_root, input.value);
@@ -2730,9 +2735,9 @@ export default defineExtension({
             read_output: { row_keys: [] },
             examples: ["pm gantt calibrate --type Task --minimum-samples 10 --json"],
             flags: [
-                { long: "--type", value_name: "type", description: "Required exact current task class." },
+                { long: "--type", value_name: "type", required: true, description: "Exact current task class." },
                 { long: "--tag", value_name: "tag", description: "Optional exact cohort tag." },
-                { long: "--minimum-samples", value_name: "n", description: "Required evidence floor (1..2000)." },
+                { long: "--minimum-samples", value_name: "n", required: true, description: "Evidence floor (1..2000)." },
                 { long: "--limit", value_name: "n", description: "Diagnostic rows (default 20; 1..200); distribution stays complete." },
             ],
             async run(ctx) {
@@ -2750,7 +2755,7 @@ export default defineExtension({
             name: "gantt snapshot",
             description: "Save replayable scheduling inputs from one explicit resource alternative.",
             read_output: { row_keys: [] },
-            flags: [{ long: "--scenarios", value_name: "file", description: "Resource controls containing exactly one alternative (256 KiB maximum)." }],
+            flags: [{ long: "--scenarios", value_name: "file", required: true, description: "Resource controls containing exactly one alternative (256 KiB maximum)." }],
             async run(ctx) {
                 return withResourceInputs(ctx, async (items, controls) => {
                     const graph = await commandPrerequisiteGraph(items, ctx.pm_root);
@@ -2765,8 +2770,8 @@ export default defineExtension({
             description: "Explain goal-date changes between two saved resource schedules with counterfactual evidence.",
             read_output: { row_keys: ["moved"] },
             flags: [
-                { long: "--before", value_name: "file", description: "Earlier saved snapshot or snapshot command JSON envelope (16 MiB maximum)." },
-                { long: "--after", value_name: "file", description: "Later saved snapshot or snapshot command JSON envelope (16 MiB maximum)." },
+                { long: "--before", value_name: "file", required: true, description: "Earlier saved snapshot or snapshot command JSON envelope (16 MiB maximum)." },
+                { long: "--after", value_name: "file", required: true, description: "Later saved snapshot or snapshot command JSON envelope (16 MiB maximum)." },
                 { long: "--limit", value_name: "n", description: "Moved goal rows to return, 1..200 (default 20)." },
             ],
             run(ctx) {
@@ -2790,7 +2795,7 @@ export default defineExtension({
             examples: ["pm gantt resources --scenarios resources.json --json"],
             failure_hints: ["Provide a bounded scenario JSON file; selection requires exact tokens and source/target revisions."],
             flags: [
-                { long: "--scenarios", value_name: "file", description: "Required JSON ResourceScenarioOptions file, maximum 256 KiB." },
+                { long: "--scenarios", value_name: "file", required: true, description: "JSON ResourceScenarioOptions file, maximum 256 KiB." },
                 { long: "--select", value_name: "id", description: "Explicit feasible alternative id to record as a core note." },
                 { long: "--selection", value_name: "hash", description: "Reviewed alternative selection token." },
                 { long: "--expect-revision", value_name: "hash", description: "Reviewed source scheduling revision." },
@@ -2823,8 +2828,8 @@ export default defineExtension({
             examples: ["pm gantt uncertainty --from 2026-10-22 --seed 42 --estimates estimates.json --json"],
             failure_hints: ["Supply a real --from day, unsigned --seed and a JSON map of active ids to bounded minute estimates."],
             flags: [
-                { long: "--from", value_name: "day", description: "Required UTC anchor day (YYYY-MM-DD)." },
-                { long: "--seed", value_name: "n", description: "Required unsigned 32-bit reproducibility seed, including zero." },
+                { long: "--from", value_name: "day", required: true, description: "UTC anchor day (YYYY-MM-DD)." },
+                { long: "--seed", value_name: "n", required: true, description: "Unsigned 32-bit reproducibility seed, including zero." },
                 { long: "--estimates", value_name: "file", description: "JSON map: id to [min,max], point, uniform, triangular or empirical minute declarations (max 64 KiB)." },
                 { long: "--samples", value_name: "n", description: "Simulation samples (default 2000; 100..10000)." },
                 { long: "--quantiles", value_name: "list", description: "Increasing probabilities in [0,1], at most nine (default 0.1,0.5,0.9)." },
@@ -2833,9 +2838,8 @@ export default defineExtension({
             ],
             async run(ctx) {
                 let estimates;
-                const file = readOption(ctx.options, "estimates");
-                if (file !== undefined) {
-                    const input = readScheduleFile(file, "estimates");
+                if (readOption(ctx.options, "estimates") !== undefined) {
+                    const input = readFileOption(ctx.options, "estimates", "estimates");
                     if (!input.ok)
                         return { ...input, exit_code: EXIT_CODE.USAGE, remediation: input.remedy };
                     estimates = input.value;
@@ -2865,8 +2869,8 @@ export default defineExtension({
             examples: ["pm gantt repair --from 2026-10-21 --deadline 2026-10-30 --capacity task-a=960 --defer task-b --json"],
             failure_hints: ["Offer capacity with --capacity id=minutesPerDay or scope with --defer id,id; protect work with --forbid id,id."],
             flags: [
-                { long: "--from", value_name: "day", description: "Required inclusive start day (YYYY-MM-DD)." },
-                { long: "--deadline", value_name: "day", description: "Required fixed completion horizon (YYYY-MM-DD)." },
+                { long: "--from", value_name: "day", required: true, description: "Inclusive start day (YYYY-MM-DD)." },
+                { long: "--deadline", value_name: "day", required: true, description: "Fixed completion horizon (YYYY-MM-DD)." },
                 { long: "--capacity", value_name: "moves", description: "Explicit dedicated capacity offers: id=minutesPerDay,id=minutesPerDay (481..4800)." },
                 { long: "--defer", value_name: "ids", description: "Exact ids allowed to leave this scenario; retained dependents prevent deferral." },
                 { long: "--forbid", value_name: "ids", description: "Exact ids that cannot be changed or deferred; overrides offers." },
