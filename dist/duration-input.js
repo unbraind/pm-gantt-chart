@@ -97,7 +97,9 @@ const schemas = {
 };
 /** Marker keeps foreign malformed input separate from unavailable tracker evidence. */
 export class DurationInputError extends Error {
+    /** The answer a caller receives instead of the throw: code, message and remedy, with a remedy of its own for a snapshot that is too large. */
     refusal;
+    /** The kind of input that failed, as a path such as the corpus, an indexed entry or the byte count; the message repeats it. */
     path;
     constructor(path) {
         super(`Invalid duration input at ${path}.`);

@@ -6,6 +6,10 @@
 
 - A missing or unreadable file is reported without its option or its reason ([pm-gantt-chart-name-the-file](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-name-the-file.toon))
 
+### Other
+
+- Describe the declarations that the docstring check did not see ([pm-gantt-chart-docstrings-after-interfaces](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/chores/pm-gantt-chart-docstrings-after-interfaces.toon))
+
 ## 2026.12.27 - 2026-12-27
 
 ### Dependencies

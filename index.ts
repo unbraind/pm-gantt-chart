@@ -643,6 +643,7 @@ export function detectCycles(items: PmItem[], graph: PrerequisiteGraph = buildPr
     return `${id} "${it.title}"`;
   };
 
+  /** Walks depth-first from one item. A dependency met while grey is on the stack and so closes a cycle, which is recorded once per set of items however it is entered. */
   function visit(id: string): void {
     color.set(id, GRAY);
     stack.push(id);

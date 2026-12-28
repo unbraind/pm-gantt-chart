@@ -76,7 +76,9 @@ export interface ValidatedInputs {
 }
 /** Marker keeps foreign malformed input separate from unavailable tracker evidence. */
 export declare class DurationInputError extends Error {
+    /** The answer a caller receives instead of the throw: code, message and remedy, with a remedy of its own for a snapshot that is too large. */
     readonly refusal: DurationInputRefusal;
+    /** The kind of input that failed, as a path such as the corpus, an indexed entry or the byte count; the message repeats it. */
     readonly path: string;
     constructor(path: string);
 }
