@@ -493,7 +493,7 @@ npm install      # install dev dependencies
 npm run build    # build TypeScript → dist/
 npm test         # build + run smoke tests
 npm run check    # tsc --noEmit
-pm install .     # load the built extension locally
+pm package install .     # load the built extension locally
 ```
 
 ## Requirements

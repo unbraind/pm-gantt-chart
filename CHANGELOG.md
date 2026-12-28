@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Adopt pm-cli 2026.11.23 host-aligned SDK behaviour ([pm-gantt-chart-sdk-1122](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/chores/pm-gantt-chart-sdk-1122.toon)) (recorded late, declared release v2026.11.24)
+- Delegate pending changelog drift checks to pm-changelog ([pm-gantt-chart-eup7](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/chores/pm-gantt-chart-eup7.toon)) (recorded late, declared release v2026.11.27)
+- Use the unbrained commit identity ([pm-gantt-chart-identity-unbrained](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/chores/pm-gantt-chart-identity-unbrained.toon)) (recorded late, declared release v2026.11.20)
+
+### Dependencies
+
+- Bump the pm-toolchain group with 4 updates ([#357](https://github.com/unbraind/pm-gantt-chart/pull/357))
+
 ## 2026.12.28 - 2026-12-28
 
 ### Fixed
