@@ -26,11 +26,14 @@ export function runProofSuites(url: string, suites: readonly ProofSuite[]): void
   for (const { test, mutations, needsPack } of suites) proveReverts(test, mutations, needsPack);
 }
 
-/** Require a nonempty anchor that occurs once, including overlapping matches. */
-export function assertUniqueAnchor(source: string, anchor: string, label: string): void {
-  const offset = source.indexOf(anchor);
-  const count = offset === -1 ? "none" : offset === source.lastIndexOf(anchor) ? "one" : "multiple";
-  assert.ok(anchor.length > 0 && count === "one", `${label}: expected one anchor, found ${count}: ${anchor}`);
+/** Find one literal anchor on LF or CRLF checkouts, including overlapping matches. */
+export function assertUniqueAnchor(source: string, anchor: string, label: string): { offset: number; length: number } {
+  const pattern = anchor.split(/\r?\n/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\r?\\n");
+  const matches = source.matchAll(new RegExp(`(?=(${pattern}))`, "g"));
+  const first = matches.next().value;
+  const count = first === undefined ? "none" : matches.next().done ? "one" : "multiple";
+  assert.ok(anchor.length > 0 && first?.index !== undefined && count === "one", `${label}: expected one anchor, found ${count}: ${anchor}`);
+  return { offset: first.index, length: first[1].length };
 }
 
 /** Run each mutation against one focused test in a disposable package copy. */
@@ -54,10 +57,10 @@ export function proveReverts(test: string, mutations: readonly Revert[], needsPa
     for (const { file, name, pattern, before, after } of mutations) {
       const target = join(scratch, file);
       const original = readFileSync(target, "utf8");
-      assertUniqueAnchor(original, before, `${name} in ${file}`);
+      const { offset, length } = assertUniqueAnchor(original, before, `${name} in ${file}`);
       assert.notEqual(before, after, `${name}: mutation must change the source`);
       try {
-        writeFileSync(target, original.replace(before, () => after));
+        writeFileSync(target, original.slice(0, offset) + after + original.slice(offset + length));
         runProof(scratch, test, pattern, name, true);
       } finally {
         writeFileSync(target, original);

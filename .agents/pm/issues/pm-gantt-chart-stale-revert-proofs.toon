@@ -7,10 +7,10 @@ status: open
 priority: 3
 tags: []
 created_at: "2026-12-29T08:02:17.962Z"
-updated_at: "2026-12-29T21:33:04.264Z"
+updated_at: "2026-12-29T21:47:41.240Z"
 author: claude-orchestrator
 acceptance_criteria: "Every proof finds its line and is caught by a test; CI Deep runs them, or they are removed with a reason"
-comments[7]{created_at,author,text}:
+comments[8]{created_at,author,text}:
   "2026-12-29T20:01:02.119Z",codex-agent,Checking each existing mutation against the current source and its regression test. The proof runner will isolate source changes and require the selected test to fail under the mutation and pass on current source.
   "2026-12-29T20:06:23.091Z",codex-agent,"The horizon guard now lives in the shared duration validator. The estimate-file remedy is emitted from the shared file-reader result, and the duration-output parser now uses a resolved rule. Renewed those anchors. The review and Triplicate probes now use current disposable source and targeted assertions. The pinned SDK still rejects a resource selection when its target match is removed, as the existing packed selection regression demonstrates."
   "2026-12-29T20:13:47.531Z",codex-agent,"The full-depth Node 26 npm run exceeded the five-minute CI budget after 42 completed mutations. The proof suite remains available through npm run test:reverts. To fit CI Deep, use fixed-case probes for the schedule-file limits and SDK-only temporary tracker tests for the two packed cases, while keeping the full property and pack tests in the release gates."
@@ -18,6 +18,7 @@ comments[7]{created_at,author,text}:
   "2026-12-29T21:03:14.996Z",codex-agent,"Review follow-up restores the resource substring and Triplicate portable, labels and glyphs selectors, runs restored cases after all mutations have been restored, and uses Node for the aggregate runner. Before the follow-up, requesting labels ran all six Triplicate mutations. The Node 26 quick CI coverage failure is tracked in pm-gantt-chart-quick-ci-branch-coverage."
   "2026-12-29T21:14:04.046Z",codex-agent,"The focused resource substring and Triplicate portable, labels and glyphs commands each caught one mutation and passed one restored test. The complete review revision passed all 46 mutations and 34 restored selections first in 192.665 seconds, then in 335.307 seconds with the final runner. The repeat exceeded the five-minute budget, so CI Deep stays unchanged. Node 26 typecheck, build, build:test, lint, docstring and duplication gates passed. The separate quick-gate coverage result remains tracked in pm-gantt-chart-quick-ci-branch-coverage."
   "2026-12-29T21:32:50.638Z",codex-agent,"Added the normal proof catalog test for all ten scripts and 46 anchors. It imports the guarded definitions, checks registration and parses named tests without running any mutant or child test. In a disposable copy, a changed waiting anchor, a renamed waiting test and an unregistered revert script each failed with the expected diagnostic. Restoring those inputs passed the same test. The complete behavioral runs remain manual under the five-minute budget."
+  "2026-12-29T21:47:37.412Z",codex-agent,"Follow-up handles LF and CRLF in the shared anchor locator while still rejecting duplicate matches, including mixed line endings. On a disposable CRLF duration-input.ts checkout, the old catalog rejected the horizon anchor and the revised catalog passed. The review before this follow-up also confirmed both test legs green on head 69c4030. The complete proof run remains manual."
 files[11]{path,scope}:
   test/duration-output.test.ts,project
   test/proof-definitions.test.ts,project

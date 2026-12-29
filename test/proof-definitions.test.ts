@@ -64,3 +64,10 @@ test("every revert script has current anchors and named tests", () => {
     }
   }
 });
+
+test("multiline proof anchors accept CRLF without hiding duplicate anchors", () => {
+  const anchor = "first\nsecond";
+  const source = "head\r\nfirst\r\nsecond\r\ntail";
+  assert.deepEqual(assertUniqueAnchor(source, anchor, "CRLF proof"), { offset: 6, length: 13 });
+  assert.throws(() => assertUniqueAnchor(source + "\n" + anchor, anchor, "mixed proof"), /found multiple/);
+});
