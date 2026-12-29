@@ -8,7 +8,7 @@ import type {
 } from "@unbrained/pm-cli/sdk/authoring";
 import type { brandValues } from './brand-values.ts';
 import { runningPm } from "./running-pm.ts";
-import { isFinished, phaseOf, readStatusRegistry, shortStatus, statusPhase, type StatusPhase } from "./status.ts";
+import { cutText, isFinished, phaseOf, readStatusRegistry, shortStatus, statusPhase, type StatusPhase } from "./status.ts";
 import { brandCss, brandStatus, brandStatuses, brandValue, mermaidBrand, type BrandTheme } from "./brand.ts";
 import { certifyCompleteListResult, EXIT_CODE, inspectCompleteListResult, normalizeStatusInput, PmClient, resolveAuthor, readSettings, type RuntimeStatusRegistry } from "@unbrained/pm-cli/sdk";
 import type { RelationshipKindRegistry } from "@unbrained/pm-cli/sdk";
@@ -1499,7 +1499,7 @@ function renderGantt(
     const rawTitle = row.critical ? `*${item.title}` : item.title;
     // The mark shows only what a status of the project's own means, so its name follows the title.
     const ownName = item.status === phaseOf(item) ? "" : ` (${shortStatus(item.status, 13)})`;
-    const itemLabel = (Array.from(rawTitle).slice(0, COL_ITEM - ownName.length).join("") + ownName).padEnd(COL_ITEM);
+    const itemLabel = (cutText(rawTitle, COL_ITEM - ownName.length) + ownName).padEnd(COL_ITEM);
 
     // Status symbol
     const st = statusSymbol(phaseOf(item));
@@ -2380,7 +2380,10 @@ function renderSvg(rows: GanttRow[], opts: GanttOptions, windowStart: Date): str
     parts.push(`<text x="${ix}" y="${y + 31}" font-size="11">${svgEscape(svgLabel((row.critical ? '* ' : '') + row.item.title, ITEM_W - 12, 11))}</text></g>`);
     const sx = PAD + GROUP_W + ITEM_W + 4;
     parts.push(`<rect class="chip" x="${sx}" y="${y + 18}" width="98" height="20" rx="3" fill="var(--pm-status-${status}-bg)" stroke="var(--pm-status-${status}-border)"/>`);
-    parts.push(`<text class="status-label data" x="${sx + 5}" y="${y + 31}" font-size="9" style="fill:var(--pm-status-${status}-fg)">${svgEscape(shortStatus(row.item.status, 17))}</text>`);
+    // A name longer than those of pm is squeezed into the chip, whatever font draws it.
+    const label = shortStatus(row.item.status, 20);
+    const squeezed = label.length > 11 ? ' textLength="88" lengthAdjust="spacingAndGlyphs"' : '';
+    parts.push(`<text class="status-label data" x="${sx + 5}" y="${y + 31}" font-size="9"${squeezed} style="fill:var(--pm-status-${status}-fg)">${svgEscape(label)}</text>`);
     for (let w = 0; w < weeks; w++) {
       const cx = chartX + w * colW;
       if (row.startWeek === null) {

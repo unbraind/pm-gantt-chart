@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { resolveRuntimeStatusRegistry } from "@unbrained/pm-cli/sdk";
 import { buildRows, completionIntervals, renderGantt, renderSvg, resolveGanttOptions } from "../index.ts";
 import { runningPm } from "../running-pm.ts";
-import { isFinished, shortStatus, statusPhase } from "../status.ts";
+import { cutText, isFinished, shortStatus, statusPhase } from "../status.ts";
 import { packedTracker } from "./tracker-fixture.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -67,10 +67,11 @@ test("the charts name long statuses so that they stay apart", () => {
   assert.match(chart, /Ask \(waitin…stomer\)/);
   assert.match(chart, /Ask \(waitin…proval\)/);
   const svg = renderSvg(rows, opts, opts.windowStart);
-  assert.match(svg, />waiting_…customer<\/text>/);
+  assert.match(svg, / textLength="88" lengthAdjust="spacingAndGlyphs"[^>]*>waiting_for_customer<\/text>/);
   assert.equal(shortStatus("waiting_for_🚀review", 15), "waiting…🚀review", "a character is never cut in half");
   const emoji = buildRows([{ ...items[0]!, title: "1234567😀 and more" }], opts, opts.windowStart);
-  assert.match(renderGantt(emoji, opts, opts.windowStart), /1234567😀 ?\(waitin…stomer\)/);
+  assert.match(renderGantt(emoji, opts, opts.windowStart), /1234567 *\(waitin…stomer\)/);
+  assert.deepEqual([cutText("😀".repeat(24), 24), cutText("ab😀", 3), cutText("ab😀", 4)], ["😀".repeat(12), "ab", "ab😀"]);
   assert.match(svg, /<title>Ask · waiting_for_customer<\/title>/, "the full name stays in the title of the row");
 });
 

@@ -23,6 +23,16 @@ export function phaseOf(item) {
     const known = (value) => PM_ITEM_STATUSES.find((status) => status === value);
     return known(item.phase) ?? known(item.status) ?? "open";
 }
+/** Cut a text to a width between characters. An emoji counts as two, like the two cells it takes in a terminal and as `padEnd` counts it. */
+export function cutText(text, width) {
+    let cut = "";
+    for (const character of text) {
+        if (cut.length + character.length > width)
+            break;
+        cut += character;
+    }
+    return cut;
+}
 /** Shorten a status name for a narrow column and keep both ends, so that `waiting_for_customer` and `waiting_for_approval` stay apart. */
 export function shortStatus(name, width) {
     const characters = Array.from(name), half = Math.floor((width - 1) / 2);

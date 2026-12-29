@@ -116,6 +116,13 @@ test("SDK runtime refuses malformed controls, work declarations and bounded-inpu
   refused(resourceScenarios([task("a")], controls, new Map([["a", Array(5001).fill("a")]])), "scenario_too_large");
 });
 
+test("the revision changes when a status of the project's own gets another role", () => {
+  const [active, finished] = (["in_progress", "closed"] as const).map((phase) => resourceScenarios([{ ...task("a"), status: "review", phase }], controls));
+  assert.ok(active!.ok && finished!.ok);
+  assert.deepEqual([active.activeCount, finished.activeCount], [1, 0]);
+  assert.notEqual(active.revision, finished.revision);
+});
+
 test("SDK rejects identity corruption, missing prerequisite rows and active cycles", () => {
   for (const [items, graph] of [
     [[task("a"), task("a")], undefined], [[task("")], undefined], [[task("x".repeat(129))], undefined],

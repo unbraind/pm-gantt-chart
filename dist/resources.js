@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { analyzeRelationshipExecution, RelationshipGraph } from "@unbrained/pm-cli/sdk/graph";
 import { commitItemMutations, isPmCliExpectedError } from "@unbrained/pm-cli/sdk";
 import { buildPrerequisiteGraph } from "./index.js";
-import { isFinished } from "./status.js";
+import { isFinished, phaseOf } from "./status.js";
 import { ownDurationValue, durationInputGraph, durationValidatedValue, validateDurationInput, validateDurationOutput } from "./duration-input.js";
 /** Exact content hashes are portable and contain no tracker paths or wall clock. */
 function digest(value) {
@@ -77,7 +77,7 @@ export function runValidatedResources(receipt, suppliedGraph) {
     if (!analyzeRelationshipExecution(kernel).acyclic)
         return refuse("invalid_graph", "Active ordering cycle prevents allocation.", "Resolve the ordering cycle; association edges do not constrain work.");
     // Content revision binds all interpreted item fields, including deadlines, and resolved ordering.
-    const revision = digest(corpus.slice().sort((a, b) => a.id < b.id ? -1 : Number(a.id > b.id)).map((item) => [item.id, item.status, item.assignee ?? null, item.estimated_minutes ?? null, item.deadline ?? item.due_date ?? null, [...graph.get(item.id)].sort()]));
+    const revision = digest(corpus.slice().sort((a, b) => a.id < b.id ? -1 : Number(a.id > b.id)).map((item) => [item.id, item.status === phaseOf(item) ? item.status : `${item.status} (${phaseOf(item)})`, item.assignee ?? null, item.estimated_minutes ?? null, item.deadline ?? item.due_date ?? null, [...graph.get(item.id)].sort()]));
     const horizon = dates(from, through), scenarioIds = new Set();
     const scenarios = [];
     for (const alternative of options.scenarios) {
