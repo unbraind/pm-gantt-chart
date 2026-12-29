@@ -2381,7 +2381,7 @@ function renderSvg(rows: GanttRow[], opts: GanttOptions, windowStart: Date): str
     const sx = PAD + GROUP_W + ITEM_W + 4;
     parts.push(`<rect class="chip" x="${sx}" y="${y + 18}" width="98" height="20" rx="3" fill="var(--pm-status-${status}-bg)" stroke="var(--pm-status-${status}-border)"/>`);
     // A name longer than those of pm is squeezed into the chip, whatever font draws it.
-    const label = shortStatus(row.item.status, 20);
+    const label = shortStatus(row.item.status, 17);
     const squeezed = label.length > 11 ? ' textLength="88" lengthAdjust="spacingAndGlyphs"' : '';
     parts.push(`<text class="status-label data" x="${sx + 5}" y="${y + 31}" font-size="9"${squeezed} style="fill:var(--pm-status-${status}-fg)">${svgEscape(label)}</text>`);
     for (let w = 0; w < weeks; w++) {

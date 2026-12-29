@@ -67,7 +67,7 @@ test("the charts name long statuses so that they stay apart", () => {
   assert.match(chart, /Ask \(waitin…stomer\)/);
   assert.match(chart, /Ask \(waitin…proval\)/);
   const svg = renderSvg(rows, opts, opts.windowStart);
-  assert.match(svg, / textLength="88" lengthAdjust="spacingAndGlyphs"[^>]*>waiting_for_customer<\/text>/);
+  assert.match(svg, / textLength="88" lengthAdjust="spacingAndGlyphs"[^>]*>waiting_…customer<\/text>/);
   assert.equal(shortStatus("waiting_for_🚀review", 15), "waiting…🚀review", "a character is never cut in half");
   const emoji = buildRows([{ ...items[0]!, title: "1234567😀 and more" }], opts, opts.windowStart);
   assert.match(renderGantt(emoji, opts, opts.windowStart), /1234567 *\(waitin…stomer\)/);
