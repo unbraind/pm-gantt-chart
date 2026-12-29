@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- The chart is read with the first pm on the PATH instead of the running one ([pm-gantt-chart-running-pm](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-running-pm.toon))
+- One item with a status of the project's own stops every chart ([pm-gantt-chart-own-status](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-own-status.toon))
+
 ### Other
 
 - Adopt pm-cli 2026.11.23 host-aligned SDK behaviour ([pm-gantt-chart-sdk-1122](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/chores/pm-gantt-chart-sdk-1122.toon)) (recorded late, declared release v2026.11.24)
