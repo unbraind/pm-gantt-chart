@@ -23,7 +23,7 @@
     "build": "npm run brand:build && tsc",
     "build:test": "tsc -p tsconfig.test.json",
     "test": "npm run build && npm run build:test && node --test test/*.test.ts",
-    "test:reverts": "for proof in test/revert-*.ts; do node \"$proof\" || exit; done",
+    "test:reverts": "node test/run-reverts.ts",
     "prepublishOnly": "npm run release:check",
     "prepack": "npm run build",
     "typecheck": "tsc --noEmit",
