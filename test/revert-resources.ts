@@ -1,4 +1,4 @@
-import { proveReverts } from "./proof-fixture.ts";
+import { runProofSuites, type ProofSuite } from "./proof-fixture.ts";
 
 const mutations = [
   { file: "resources.ts", name: "dangling forward relationship validation is removed", pattern: "dangling forward relationships refuse", before: "const invalidReferences = corpus.some((item) => (item.dependencies ?? []).some((dependency) => !ids.has(dependency.id)));", after: "const invalidReferences = false;" },
@@ -9,6 +9,9 @@ const mutations = [
   { file: "resources.ts", name: "source revision guard is removed", pattern: "explicit application requires", before: "if (result.revision !== choice.expectedRevision)", after: "if (false)" },
   { file: "resources.ts", name: "target revision guard is removed", pattern: "packed CLI runs", before: 'match: { key: "updated_at", value: choice.targetRevision },', after: "" },
 ];
+/** All cases, including those available through focused command-line filters. */
+export const proofs = [{ test: "test/resources.test.ts", mutations }] satisfies readonly ProofSuite[];
+
 const names = process.argv.slice(2);
 const selected = mutations.filter(({ name }) => names.length === 0 || names.some((filter) => name.includes(filter)));
-proveReverts("test/resources.test.ts", selected, selected.some(({ pattern }) => pattern === "packed CLI runs"));
+runProofSuites(import.meta.url, [{ ...proofs[0], mutations: selected, needsPack: selected.some(({ pattern }) => pattern === "packed CLI runs") }]);

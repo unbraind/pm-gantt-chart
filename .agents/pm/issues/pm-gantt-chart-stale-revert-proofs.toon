@@ -7,18 +7,20 @@ status: open
 priority: 3
 tags: []
 created_at: "2026-12-29T08:02:17.962Z"
-updated_at: "2026-12-29T21:14:12.066Z"
+updated_at: "2026-12-29T21:33:04.264Z"
 author: claude-orchestrator
 acceptance_criteria: "Every proof finds its line and is caught by a test; CI Deep runs them, or they are removed with a reason"
-comments[6]{created_at,author,text}:
+comments[7]{created_at,author,text}:
   "2026-12-29T20:01:02.119Z",codex-agent,Checking each existing mutation against the current source and its regression test. The proof runner will isolate source changes and require the selected test to fail under the mutation and pass on current source.
   "2026-12-29T20:06:23.091Z",codex-agent,"The horizon guard now lives in the shared duration validator. The estimate-file remedy is emitted from the shared file-reader result, and the duration-output parser now uses a resolved rule. Renewed those anchors. The review and Triplicate probes now use current disposable source and targeted assertions. The pinned SDK still rejects a resource selection when its target match is removed, as the existing packed selection regression demonstrates."
   "2026-12-29T20:13:47.531Z",codex-agent,"The full-depth Node 26 npm run exceeded the five-minute CI budget after 42 completed mutations. The proof suite remains available through npm run test:reverts. To fit CI Deep, use fixed-case probes for the schedule-file limits and SDK-only temporary tracker tests for the two packed cases, while keeping the full property and pack tests in the release gates."
   "2026-12-29T20:18:51.686Z",codex-agent,"Full-depth npm run test:reverts on Node 26.13.0 and npm 11.20.0 passed all ten scripts in 326.871 seconds via pm test --run --progress. All 46 individual mutations caused assertion failures and their restored cases passed. A missing anchor and a duplicate anchor were both rejected before testing. Typecheck, build, build:test, lint, docstring and duplication gates passed. The full proof run remains manual because it exceeded five minutes."
   "2026-12-29T21:03:14.996Z",codex-agent,"Review follow-up restores the resource substring and Triplicate portable, labels and glyphs selectors, runs restored cases after all mutations have been restored, and uses Node for the aggregate runner. Before the follow-up, requesting labels ran all six Triplicate mutations. The Node 26 quick CI coverage failure is tracked in pm-gantt-chart-quick-ci-branch-coverage."
   "2026-12-29T21:14:04.046Z",codex-agent,"The focused resource substring and Triplicate portable, labels and glyphs commands each caught one mutation and passed one restored test. The complete review revision passed all 46 mutations and 34 restored selections first in 192.665 seconds, then in 335.307 seconds with the final runner. The repeat exceeded the five-minute budget, so CI Deep stays unchanged. Node 26 typecheck, build, build:test, lint, docstring and duplication gates passed. The separate quick-gate coverage result remains tracked in pm-gantt-chart-quick-ci-branch-coverage."
-files[10]{path,scope}:
+  "2026-12-29T21:32:50.638Z",codex-agent,"Added the normal proof catalog test for all ten scripts and 46 anchors. It imports the guarded definitions, checks registration and parses named tests without running any mutant or child test. In a disposable copy, a changed waiting anchor, a renamed waiting test and an unregistered revert script each failed with the expected diagnostic. Restoring those inputs passed the same test. The complete behavioral runs remain manual under the five-minute budget."
+files[11]{path,scope}:
   test/duration-output.test.ts,project
+  test/proof-definitions.test.ts,project
   test/proof-fixture.ts,project
   test/resources.test.ts,project
   test/revert-resources.ts,project
@@ -28,8 +30,25 @@ files[10]{path,scope}:
   test/run-reverts.ts,project
   test/triplicate-visuals.test.ts,project
   test/uncertainty.test.ts,project
-tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref},updated_by,updated_at}:
-  "npm run test:reverts",project,480,codex-agent,"2026-12-29T20:06:35.866Z",local_mutation,test/working-revert-proofs,codex-agent,"2026-12-29T20:13:05.576Z"
+tests[2]:
+  - command: "npm run test:reverts"
+    scope: project
+    timeout_seconds: 480
+    provenance:
+      author: codex-agent
+      created_at: "2026-12-29T20:06:35.866Z"
+      source_kind: local_mutation
+      source_ref: test/working-revert-proofs
+    updated_by: codex-agent
+    updated_at: "2026-12-29T20:13:05.576Z"
+  - command: node --test --test-concurrency=1 test/proof-definitions.test.ts
+    scope: project
+    timeout_seconds: 30
+    provenance:
+      author: codex-agent
+      created_at: "2026-12-29T21:32:32.230Z"
+      source_kind: local_mutation
+      source_ref: test/working-revert-proofs
 docs[1]{path,scope}:
   .github/workflows/ci-deep.yml,project
 body: ""

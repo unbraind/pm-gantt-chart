@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { isMainInvocation } from "../scripts/main-invocation.ts";
 
 interface Revert {
   file: string;
@@ -10,6 +11,26 @@ interface Revert {
   pattern: string;
   before: string;
   after: string;
+}
+
+/** Tests and mutations that share the same disposable fixture. */
+export interface ProofSuite {
+  test: string;
+  mutations: readonly Revert[];
+  needsPack?: boolean;
+}
+
+/** Execute the definitions only when launched as a proof script. */
+export function runProofSuites(url: string, suites: readonly ProofSuite[]): void {
+  if (!isMainInvocation(process.argv, url)) return;
+  for (const { test, mutations, needsPack } of suites) proveReverts(test, mutations, needsPack);
+}
+
+/** Require a nonempty anchor that occurs once, including overlapping matches. */
+export function assertUniqueAnchor(source: string, anchor: string, label: string): void {
+  const offset = source.indexOf(anchor);
+  const count = offset === -1 ? "none" : offset === source.lastIndexOf(anchor) ? "one" : "multiple";
+  assert.ok(anchor.length > 0 && count === "one", `${label}: expected one anchor, found ${count}: ${anchor}`);
 }
 
 /** Run each mutation against one focused test in a disposable package copy. */
@@ -33,9 +54,7 @@ export function proveReverts(test: string, mutations: readonly Revert[], needsPa
     for (const { file, name, pattern, before, after } of mutations) {
       const target = join(scratch, file);
       const original = readFileSync(target, "utf8");
-      const offset = original.indexOf(before);
-      const count = offset === -1 ? "none" : offset === original.lastIndexOf(before) ? "one" : "multiple";
-      assert.ok(before.length > 0 && count === "one", `${name}: expected one anchor in ${file}, found ${count}: ${before}`);
+      assertUniqueAnchor(original, before, `${name} in ${file}`);
       assert.notEqual(before, after, `${name}: mutation must change the source`);
       try {
         writeFileSync(target, original.replace(before, () => after));
