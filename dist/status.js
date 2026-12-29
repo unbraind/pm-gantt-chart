@@ -25,8 +25,8 @@ export function phaseOf(item) {
 }
 /** Shorten a status name for a narrow column and keep both ends, so that `waiting_for_customer` and `waiting_for_approval` stay apart. */
 export function shortStatus(name, width) {
-    const half = Math.floor((width - 1) / 2);
-    return name.length <= width ? name : `${name.slice(0, half)}…${name.slice(-half)}`;
+    const characters = Array.from(name), half = Math.floor((width - 1) / 2);
+    return characters.length <= width ? name : [...characters.slice(0, half), "…", ...characters.slice(-half)].join("");
 }
 /** Whether work on an item is over, so that no plan counts it. */
 export function isFinished(item) {
