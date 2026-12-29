@@ -1,0 +1,10 @@
+import { type RuntimeStatusRegistry } from "@unbrained/pm-cli/sdk";
+/** The statuses of pm itself. The chart has a mark, a color and an order for each. */
+export declare const PM_ITEM_STATUSES: readonly ["open", "in_progress", "blocked", "closed", "canceled", "draft"];
+/** What a status means for the chart: its mark, color and order. */
+export type StatusPhase = (typeof PM_ITEM_STATUSES)[number];
+/** Read the statuses of a project, its own ones included. */
+export declare function readStatusRegistry(pmRoot: string): Promise<RuntimeStatusRegistry>;
+/** Find what a status means by its role, so that a status of the project's own, such as `review`, counts as work in progress. */
+export declare function statusPhase(status: string, registry: RuntimeStatusRegistry): StatusPhase;
+//# sourceMappingURL=status.d.ts.map

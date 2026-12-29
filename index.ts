@@ -7,8 +7,10 @@ import type {
   ImportExportRegistrationOptions,
 } from "@unbrained/pm-cli/sdk/authoring";
 import type { brandValues } from './brand-values.ts';
+import { runningPm } from "./running-pm.ts";
+import { PM_ITEM_STATUSES, readStatusRegistry, statusPhase, type StatusPhase } from "./status.ts";
 import { brandCss, brandStatus, brandStatuses, brandValue, mermaidBrand, type BrandTheme } from "./brand.ts";
-import { certifyCompleteListResult, EXIT_CODE, inspectCompleteListResult, PmClient, resolveAuthor, readSettings, resolveRuntimeStatusRegistry } from "@unbrained/pm-cli/sdk";
+import { certifyCompleteListResult, EXIT_CODE, inspectCompleteListResult, normalizeStatusInput, PmClient, resolveAuthor, readSettings, type RuntimeStatusRegistry } from "@unbrained/pm-cli/sdk";
 import type { RelationshipKindRegistry } from "@unbrained/pm-cli/sdk";
 import type { ContractsResult } from "@unbrained/pm-cli/sdk/runtime";
 import type { GraphTraversalResult } from "@unbrained/pm-cli/sdk/graph";
@@ -63,16 +65,12 @@ interface PmDependency {
   created_at?: string;
 }
 
-/** Core lifecycle states the renderer can order and encode consistently. */
-const PM_ITEM_STATUSES = ["open", "in_progress", "blocked", "closed", "canceled", "draft"] as const;
-/** Runtime-validated lifecycle state accepted from `pm list --all`. */
-type PmItemStatus = (typeof PM_ITEM_STATUSES)[number];
-
 interface PmItem {
   id: string;
   title: string;
   body?: string;
-  status: PmItemStatus;
+  status: string;
+  phase?: StatusPhase; // what a status of the project's own means; absent for the statuses of pm
   priority?: string | number;
   type?: string;
   tags?: string[];
@@ -121,7 +119,12 @@ const GROUP_BY_VALUES: GroupBy[] = [
   "assignee",
   "status",
 ];
-type StatusFilter = PmItemStatus | "all";
+type StatusFilter = string;
+
+/** What the status of an item means for the chart. */
+function phaseOf(item: PmItem): StatusPhase {
+  return item.phase ?? PM_ITEM_STATUSES.find((status) => status === item.status) ?? "open";
+}
 
 /** A fixed deadline/release date drawn as a labeled vertical marker on the
  *  timeline. Parsed from `--milestones "name=YYYY-MM-DD,..."`. `date` is the
@@ -395,7 +398,7 @@ export function classifyOffWindow(
  * Exported for tests.
  */
 export function itemProgress(item: PmItem): number {
-  if (item.status === "closed" || item.status === "canceled") return 100;
+  if (phaseOf(item) === "closed" || phaseOf(item) === "canceled") return 100;
 
   // 1) An explicit numeric progress signal in meta wins (some pm setups store it).
   const metaProgress = readMetaProgress(item.meta);
@@ -406,7 +409,7 @@ export function itemProgress(item: PmItem): number {
   if (checklist !== null) return clampPercent(Math.round(checklist * 100));
 
   // 3) Status-based fallback.
-  switch (item.status) {
+  switch (phaseOf(item)) {
     case "in_progress": return 50;
     case "blocked":     return 25;
     default:            return 0; // open / draft
@@ -453,7 +456,7 @@ function checklistRatio(body: string | undefined): number | null {
  * already closed or canceled. Exported for tests.
  */
 export function isOverdue(item: PmItem, today: Date): boolean {
-  if (item.status === "closed" || item.status === "canceled") return false;
+  if (phaseOf(item) === "closed" || phaseOf(item) === "canceled") return false;
   const due = itemDueDate(item);
   if (!due) return false;
   const deadline = parseDate(due);
@@ -1230,8 +1233,8 @@ function runValidatedRepairs({ corpus, options, graph: storedGraph }: ValidatedI
  * @param status - The pm item status to rank.
  * @returns A small integer used only for ordering.
  */
-function statusOrderValue(status: PmItem["status"]): number {
-  const statusOrder: Record<PmItem["status"], number> = {
+function statusOrderValue(status: StatusPhase): number {
+  const statusOrder: Record<StatusPhase, number> = {
     in_progress: 0,
     open: 1,
     blocked: 2,
@@ -1295,7 +1298,7 @@ function buildRows(items: PmItem[], opts: GanttOptions, windowStart: Date, graph
   const rows: GanttRow[] = [];
   for (const group of sortedGroups) {
     const groupItems = groupMap.get(group)!;
-    groupItems.sort((a, b) => statusOrderValue(a.status) - statusOrderValue(b.status));
+    groupItems.sort((a, b) => statusOrderValue(phaseOf(a)) - statusOrderValue(phaseOf(b)));
 
     for (const item of groupItems) {
       let itemStart: Date | null;
@@ -1385,7 +1388,7 @@ function progressGlyph(pct: number): string {
  * @param status - The pm item status to mark.
  * @returns One status glyph.
  */
-function statusSymbol(status: PmItem["status"]): string {
+function statusSymbol(status: StatusPhase): string {
   switch (status) {
     case "in_progress": return "▶";
     case "blocked":     return "!";
@@ -1502,7 +1505,7 @@ function renderGantt(
     const itemLabel = rawTitle.slice(0, COL_ITEM).padEnd(COL_ITEM);
 
     // Status symbol
-    const st = statusSymbol(item.status);
+    const st = statusSymbol(phaseOf(item));
 
     // Gantt cells
     const cells: string[] = [];
@@ -1538,7 +1541,7 @@ function renderGantt(
           } else {
             block = row.critical
               ? BLOCK_CRITICAL
-              : item.status === "in_progress" || item.status === "blocked"
+              : phaseOf(item) === "in_progress" || phaseOf(item) === "blocked"
                 ? BLOCK_ACTIVE
                 : BLOCK_PLANNED;
           }
@@ -1605,7 +1608,7 @@ function mermaidSafe(s: string): string {
  * @param status - The pm item status to encode.
  * @returns The Mermaid tag prefix (including the trailing comma), or "".
  */
-function mermaidStatusTag(status: PmItem["status"]): string {
+function mermaidStatusTag(status: StatusPhase): string {
   switch (status) {
     case "closed":      return "done, ";
     case "in_progress": return "active, ";
@@ -1633,7 +1636,7 @@ function mermaidStatusTag(status: PmItem["status"]): string {
 function renderMermaid(rows: GanttRow[], opts: GanttOptions, windowStart: Date): string {
   const lines: string[] = [];
   const taskStyles = rows.map((row, index) => {
-    const status = brandStatus(row.item.status);
+    const status = brandStatus(phaseOf(row.item));
     return `[id="t${index}"],[id$="-t${index}"]{fill:var(--pm-status-${status}-bg);stroke:var(--pm-status-${status}-border);stroke-width:${row.critical ? 3 : 1}px}[id="t${index}-text"][id],[id$="-t${index}-text"][id]{fill:var(--pm-status-${status}-fg)!important;${status === "canceled" ? "text-decoration:line-through;" : ""}}`;
   }).join("\n");
   lines.push(mermaidBrand(brandCss + `
@@ -1700,7 +1703,7 @@ function renderMermaid(rows: GanttRow[], opts: GanttOptions, windowStart: Date):
     // preserved as a trailing `%% progress:` comment under --progress so no data
     // is lost while the diagram stays valid.
     const critTag = row.critical || row.overdue ? "crit, " : "";
-    const tag = critTag + mermaidStatusTag(item.status);
+    const tag = critTag + mermaidStatusTag(phaseOf(item));
     const name = mermaidSafe(`${item.title} [${item.id}] (${item.status})`);
     // `tag, id, startISO, endISO`
     lines.push(`    ${name} :${tag}${taskId}, ${isoDay(start)}, ${isoDay(end)}`);
@@ -2114,7 +2117,7 @@ function renderHtml(rows: GanttRow[], opts: GanttOptions, windowStart: Date): st
       } else if (w >= row.startWeek && w <= (row.endWeek!)) {
         cls = row.critical
           ? "cell bar critical"
-          : item.status === "in_progress" || item.status === "blocked"
+          : phaseOf(item) === "in_progress" || phaseOf(item) === "blocked"
             ? "cell bar active"
             : "cell bar planned";
         if (row.overdue) cls += " overdue";
@@ -2133,7 +2136,7 @@ function renderHtml(rows: GanttRow[], opts: GanttOptions, windowStart: Date): st
     const title = htmlEscape(item.title) + critMark + overdueMark + progressMark;
     const due = itemDueDate(item);
     bodyRows.push(
-      `<tr class="status-${htmlEscape(item.status)}${row.overdue ? " is-overdue" : ""}">` +
+      `<tr class="status-${phaseOf(item)}${row.overdue ? " is-overdue" : ""}">` +
         groupCell +
         `<td class="item"><span class="strip">${htmlEscape(item.id)} · ${htmlEscape(item.type ?? "Task")} · P${htmlEscape(String(item.priority ?? 2))}</span><br>${title}<br><span class="meta">${htmlEscape(item.id)}${due ? ' · due <span class="due">' + htmlEscape(isoDay(parseDate(due)!)) + "</span>" : ""}</span></td>` +
         `<td class="st" title="${htmlEscape(item.status)}"><span class="status-chip">${htmlEscape(item.status)}</span></td>` +
@@ -2368,7 +2371,7 @@ function renderSvg(rows: GanttRow[], opts: GanttOptions, windowStart: Date): str
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     const y = chartY + i * rowH;
-    const status = brandStatus(row.item.status);
+    const status = brandStatus(phaseOf(row.item));
     parts.push(`<g class="status-${status}" data-item="${svgEscape(row.item.id)}">`);
     parts.push(`<title>${svgEscape(row.item.title)} · ${svgEscape(row.item.status)}${row.critical ? ' · critical path' : ''}</title>`);
     parts.push(`<rect x="${PAD}" y="${y}" width="${W - PAD * 2}" height="${rowH - 4}" rx="6" fill="var(--pm-sheet)" stroke="var(--pm-rule)"/>`);
@@ -2537,10 +2540,7 @@ function resolveGanttOptions(options: Record<string, unknown>): ResolvedOptions 
     : "milestone";
 
   const rawStatus = readOption(options, "status") ?? "all";
-  const rawStatusText = String(rawStatus);
-  const statusFilter: StatusFilter = rawStatusText === "all"
-    ? "all"
-    : PM_ITEM_STATUSES.find((status) => status === rawStatusText) ?? "all";
+  const statusFilter: StatusFilter = String(rawStatus);
 
   const criticalPath = readBoolOption(options, "critical-path", "criticalPath");
   const criticalOnly = readBoolOption(options, "critical-only", "criticalOnly");
@@ -2741,12 +2741,13 @@ function supplementalCompleteListFindings(record: Record<string, unknown>): stri
  * an unverifiable workspace read is not a complete workspace read.
  *
  * @param parsed - JSON decoded from the installed `pm` CLI.
+ * @param registry - The statuses of the project, its own ones included.
  * @returns Runtime-validated items whose envelope proves the whole workspace
  *          was read without degraded fields.
  * @throws {@link CommandError} When any receipt or row invariant is absent or
  *         contradictory.
  */
-function decodeCompleteListAll(parsed: unknown): PmItem[] {
+function decodeCompleteListAll(parsed: unknown, registry: RuntimeStatusRegistry): PmItem[] {
   const record = isRecord(parsed) ? parsed : undefined;
   const sdkFindings = inspectCompleteListResult(parsed).findings
     .map((finding) => `${finding.code}: ${finding.message}`);
@@ -2765,15 +2766,12 @@ function decodeCompleteListAll(parsed: unknown): PmItem[] {
 
   const rows: PmItem[] = [];
   for (const item of items) {
-    const status = typeof item.status === "string"
-      ? PM_ITEM_STATUSES.find((candidate) => candidate === item.status)
-      : undefined;
-    if (typeof item.title !== "string" || status === undefined) {
+    if (typeof item.title !== "string" || typeof item.status !== "string") {
       throw new CommandError(
-        `Refusing unverifiable pm list --all output: item ${item.id} must have a string title and a supported status.`,
+        `Refusing unverifiable pm list --all output: item ${item.id} must have a string title and a string status.`,
       );
     }
-    const row: PmItem = { id: item.id, title: item.title, status };
+    const row: PmItem = { id: item.id, title: item.title, status: item.status, phase: statusPhase(item.status, registry) };
     for (const field of [
       "body",
       "type",
@@ -2901,7 +2899,10 @@ function readDriftSnapshot(options: Record<string, unknown>, side: "before" | "a
 /** Read forecast inputs directly through the SDK, preserving native number semantics. */
 async function readDurationCorpus(pmRoot: string) {
   try {
-    const items = certifyCompleteListResult(await PmClient.forActiveExtensionHost({ pmRoot }).listAllComplete()).items as PmItem[];
+    const registry = await readStatusRegistry(pmRoot);
+    // The plans count every item that is neither closed nor canceled, so a finished status of the project's own takes the name of pm.
+    const items = (certifyCompleteListResult(await PmClient.forActiveExtensionHost({ pmRoot }).listAllComplete()).items as PmItem[])
+      .map((item) => ["closed", "canceled"].includes(statusPhase(item.status, registry)) ? { ...item, status: statusPhase(item.status, registry) } : item);
     return { ok: true as const, items };
   } catch {
     return { ok: false as const, code: "invalid_estimate" as const, message: "Cannot read sampling inputs.",
@@ -2912,7 +2913,7 @@ async function readDurationCorpus(pmRoot: string) {
 /**
  * Shell out to `pm list --all --json` and return a proven-complete item list.
  *
- * Spawns the `pm` binary scoped to `pmRoot` with bodies included, using the
+ * Starts the running `pm` scoped to `pmRoot` with bodies included, using the
  * enlarged buffer from {@link pmJsonMaxBuffer} so a large tracker's JSON dump is
  * not truncated. The invocation requests strict, full, unbounded output; the
  * response then passes {@link decodeCompleteListAll}, independently proving
@@ -2923,11 +2924,13 @@ async function readDurationCorpus(pmRoot: string) {
  * @param pmRoot - The `--path` value pointing at the pm project to read.
  * @returns The decoded items, or an empty array when the project holds none.
  */
-function fetchItems(pmRoot: string): PmItem[] {
+async function fetchItems(pmRoot: string): Promise<PmItem[]> {
   const maxBuffer = pmJsonMaxBuffer();
+  const { command, prefix } = runningPm();
   const result = spawnSync(
-    "pm",
+    command,
     [
+      ...prefix,
       "--pm-path",
       pmRoot,
       "list",
@@ -2960,11 +2963,18 @@ function fetchItems(pmRoot: string): PmItem[] {
       `Failed to parse pm list --all output as JSON: ${(err as Error).message}`,
     );
   }
-  return decodeCompleteListAll(parsed);
+  return decodeCompleteListAll(parsed, await readStatusRegistry(pmRoot));
 }
 
-function filterByStatus(items: PmItem[], statusFilter: StatusFilter): PmItem[] {
-  return statusFilter === "all" ? items : items.filter((i) => i.status === statusFilter);
+/** Keep the items with a status of pm or of the project's own; an unknown one is refused instead of being ignored. */
+async function filterByStatus(items: PmItem[], statusFilter: StatusFilter, pmRoot: string): Promise<PmItem[]> {
+  if (statusFilter === "all") return items;
+  const registry = await readStatusRegistry(pmRoot);
+  const wanted = normalizeStatusInput(statusFilter, registry);
+  if (wanted === undefined) {
+    throw new CommandError(`Unknown --status "${statusFilter}". Valid: ${[...registry.by_id.keys()].join(" | ")} | all.`, EXIT_CODE.USAGE);
+  }
+  return items.filter((item) => (normalizeStatusInput(item.status, registry) ?? item.status) === wanted);
 }
 
 /**
@@ -3089,7 +3099,7 @@ const GANTT_FLAGS = [
     long: "--status",
     value_name: "filter",
     description:
-      "Filter by status: open | in_progress | blocked | closed | canceled | draft | all (default: all)",
+      "Filter by status: open | in_progress | blocked | closed | canceled | draft, a status of the project's own, or all (default: all)",
   },
   {
     long: "--from",
@@ -3225,7 +3235,7 @@ export default defineExtension({
       async run(ctx: CommandHandlerContext) {
         return withResourceInputs(ctx, async (items, controls) => {
           const graph = await commandPrerequisiteGraph(items, ctx.pm_root);
-          const registry = resolveRuntimeStatusRegistry((await readSettings(ctx.pm_root)).schema);
+          const registry = await readStatusRegistry(ctx.pm_root);
           const result = captureScheduleScenario(items, controls, registry, graph);
           return result.ok ? result : scheduleUsage(result);
         });
@@ -3375,13 +3385,13 @@ export default defineExtension({
       async run(ctx: CommandHandlerContext) {
         const opts = resolveGanttOptions(ctx.options);
 
-        const allItems = fetchItems(ctx.pm_root);
+        const allItems = await fetchItems(ctx.pm_root);
         if (allItems.length === 0) {
           console.error("No pm items found. Add some items first.");
           return { chart: null, itemCount: 0 };
         }
 
-        const items = filterByStatus(allItems, opts.statusFilter);
+        const items = await filterByStatus(allItems, opts.statusFilter, ctx.pm_root);
         if (items.length === 0) {
           console.error(`No items with status "${opts.statusFilter}". Try --status all.`);
           return { chart: null, itemCount: 0, warning: `No items with status "${opts.statusFilter}"` };
@@ -3508,8 +3518,8 @@ export default defineExtension({
       }
       const format = rawFormat as ExportFormat;
 
-      const allItems = fetchItems(ctx.pm_root);
-      const items = filterByStatus(allItems, opts.statusFilter);
+      const allItems = await fetchItems(ctx.pm_root);
+      const items = await filterByStatus(allItems, opts.statusFilter, ctx.pm_root);
       if (items.length === 0) {
         console.error("No matching pm items to export.");
         return { exported: 0, format };

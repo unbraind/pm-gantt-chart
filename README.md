@@ -141,7 +141,7 @@ Both `pm gantt` and `pm gantt export` accept the shaping flags:
 |------|--------|---------|-------------|
 | `--weeks <n>` | 1–52 | `8` | Number of weeks to display (ignored when `--to` is set) |
 | `--group-by <field>` | `milestone` \| `sprint` \| `release` \| `type` \| `assignee` \| `status` \| `tag` | `milestone` | How to group items into rows |
-| `--status <filter>` | `open` \| `in_progress` \| `blocked` \| `closed` \| `canceled` \| `draft` \| `all` | `all` | Filter items by status |
+| `--status <filter>` | `open` \| `in_progress` \| `blocked` \| `closed` \| `canceled` \| `draft` \| a status of your own \| `all` | `all` | Filter items by status. A status that you registered with `pm schema add-status` is drawn by its role and keeps its name |
 | `--from <iso>` | `YYYY-MM-DD` | current week | Anchor the chart window at this date |
 | `--to <iso>` | `YYYY-MM-DD` | — | Clip the window to end at this date (derives the week count, overriding `--weeks`) |
 | `--schedule` | flag | off | Dependency-aware scheduling: derive start/end from blocked-by chains + estimates |
