@@ -1,0 +1,28 @@
+id: pm-gantt-chart-pm-2026-12-29
+title: Work with pm 2026.12.29
+description: "With pm 2026.12.29 one test of the package fails: it expects the exact sentence for one missing option, and pm names all missing options at once now. The weekly update would stop there. The issue sync uses pm-github 2026.12.23, whose guard stops with pm 2026.12.26 and newer."
+type: Issue
+status: closed
+priority: 2
+tags: []
+created_at: "2026-12-29T14:46:49.588Z"
+updated_at: "2026-12-29T14:46:57.988Z"
+closed_at: "2026-12-29T14:46:57.003Z"
+completed_at: "2026-12-29T14:46:57.003Z"
+author: claude-orchestrator
+estimated_minutes: 25
+acceptance_criteria: The tests pass with pm 2026.12.29 and the sync uses a pm-github that works with it
+repro_steps: npm i -D @unbrained/pm-cli@2026.12.29; node --test test/calibration.test.ts
+resolution: "The test reads the list of missing options from the JSON answer. pm, pm-ops, pm-changelog and the pin of the pm-github workflows are 2026.12.29."
+expected_result: The test passes
+actual_result: "All tests ran with 2026.12.29; only this one and the two of the merge driver failed before, and they pass now."
+files[4]{path,scope}:
+  .github/workflows/pm-github-sync.yml,project
+  package.json,project
+  test/calibration.test.ts,project
+  test/prepare-merge-driver.test.ts,project
+tests[2]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  npm run build && node --test test/calibration.test.ts,project,claude-orchestrator,"2026-12-29T14:46:55.211Z",local_mutation,fix/pm-2026-12-29
+  npm run build && node --test test/prepare-merge-driver.test.ts,project,claude-orchestrator,"2026-12-29T14:46:56.131Z",local_mutation,fix/pm-2026-12-29
+close_reason: "Work with pm 2026.12.29: repaired"
+body: ""

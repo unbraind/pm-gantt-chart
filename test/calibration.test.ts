@@ -121,8 +121,8 @@ test("calibration packed command emits compact TOON/JSON and typed refusals with
   assert.equal(refused.status, 2);
   assert.match(refused.stdout + refused.stderr, /'--type'/);
   for (const [command, option] of [["waiting", "waits"], ["resources", "scenarios"], ["snapshot", "scenarios"], ["drift", "before"], ["uncertainty", "from"], ["repair", "from"]]) {
-    const missing = invoke(["gantt", command]);
-    assert.deepEqual([missing.status, missing.stderr.split("\n")[0]], [2, `Error: Missing required option '--${option}' for extension command 'gantt ${command}'.`]);
+    const refusal = invoke(["gantt", command!, "--json"]), { code, recovery } = JSON.parse(refusal.stderr || refusal.stdout) as { code: string; recovery: { missing: string[] } };
+    assert.deepEqual([refusal.status, code, recovery.missing[0]], [2, "missing_required_option", `--${option}`]);
   }
   const absent = invoke(["gantt", "waiting", "--waits", "absent.json", "--json"]);
   assert.equal(absent.status, 2);
