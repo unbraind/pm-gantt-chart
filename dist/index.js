@@ -1,5 +1,5 @@
 import { runningPm } from "./running-pm.js";
-import { isFinished, phaseOf, readStatusRegistry, statusPhase } from "./status.js";
+import { isFinished, phaseOf, readStatusRegistry, shortStatus, statusPhase } from "./status.js";
 import { brandCss, brandStatus, brandStatuses, brandValue, mermaidBrand } from "./brand.js";
 import { certifyCompleteListResult, EXIT_CODE, inspectCompleteListResult, normalizeStatusInput, PmClient, resolveAuthor, readSettings } from "@unbrained/pm-cli/sdk";
 import { resolveWorkspaceRelationshipKindRegistry } from "@unbrained/pm-cli/sdk/graph";
@@ -1182,7 +1182,7 @@ function renderGantt(rows, opts, windowStart) {
         // Item title (truncated); mark critical-path items with a leading *
         const rawTitle = row.critical ? `*${item.title}` : item.title;
         // The mark shows only what a status of the project's own means, so its name follows the title.
-        const ownName = item.status === phaseOf(item) ? "" : ` (${item.status.slice(0, 12)})`;
+        const ownName = item.status === phaseOf(item) ? "" : ` (${shortStatus(item.status, 13)})`;
         const itemLabel = (rawTitle.slice(0, COL_ITEM - ownName.length) + ownName).padEnd(COL_ITEM);
         // Status symbol
         const st = statusSymbol(phaseOf(item));
@@ -1998,7 +1998,7 @@ function renderSvg(rows, opts, windowStart) {
         parts.push(`<text x="${ix}" y="${y + 31}" font-size="11">${svgEscape(svgLabel((row.critical ? '* ' : '') + row.item.title, ITEM_W - 12, 11))}</text></g>`);
         const sx = PAD + GROUP_W + ITEM_W + 4;
         parts.push(`<rect class="chip" x="${sx}" y="${y + 18}" width="98" height="20" rx="3" fill="var(--pm-status-${status}-bg)" stroke="var(--pm-status-${status}-border)"/>`);
-        parts.push(`<text class="status-label data" x="${sx + 5}" y="${y + 31}" font-size="9" style="fill:var(--pm-status-${status}-fg)">${svgEscape(row.item.status.length > 16 ? `${row.item.status.slice(0, 15)}…` : row.item.status)}</text>`);
+        parts.push(`<text class="status-label data" x="${sx + 5}" y="${y + 31}" font-size="9" style="fill:var(--pm-status-${status}-fg)">${svgEscape(shortStatus(row.item.status, 15))}</text>`);
         for (let w = 0; w < weeks; w++) {
             const cx = chartX + w * colW;
             if (row.startWeek === null) {

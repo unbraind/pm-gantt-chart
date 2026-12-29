@@ -4,7 +4,7 @@ import { chmodSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { resolveRuntimeStatusRegistry } from "@unbrained/pm-cli/sdk";
-import { completionIntervals } from "../index.ts";
+import { buildRows, completionIntervals, renderGantt, renderSvg, resolveGanttOptions } from "../index.ts";
 import { runningPm } from "../running-pm.ts";
 import { isFinished, statusPhase } from "../status.ts";
 import { packedTracker } from "./tracker-fixture.ts";
@@ -56,6 +56,19 @@ test("the plans leave out what a status of the project's own calls finished", ()
   assert.ok(plan.ok, JSON.stringify(plan));
   assert.deepEqual(plan.items!.map(({ id }) => id), ["todo"]);
   assert.deepEqual(["closed", "canceled", "open", "review"].map((status) => isFinished({ status })), [true, true, false, false]);
+  assert.equal(isFinished({ status: "closed", phase: "" as "open" }), true, "a phase that is none does not count");
+});
+
+test("the charts name long statuses so that they stay apart", () => {
+  const opts = resolveGanttOptions({ from: "2026-06-01", weeks: "4" });
+  const items = [["a", "waiting_for_customer"], ["b", "waiting_for_approval"]].map(([id, status]) => ({ id: id!, title: "Ask", status: status!, phase: "blocked" as const, deadline: "2026-06-10" }));
+  const rows = buildRows(items, opts, opts.windowStart);
+  const chart = renderGantt(rows, opts, opts.windowStart);
+  assert.match(chart, /Ask \(waitin…stomer\)/);
+  assert.match(chart, /Ask \(waitin…proval\)/);
+  const svg = renderSvg(rows, opts, opts.windowStart);
+  assert.match(svg, />waiting…ustomer<\/text>/);
+  assert.match(svg, /<title>Ask · waiting_for_customer<\/title>/, "the full name stays in the title of the row");
 });
 
 test("the running pm is started, or the one of the PATH outside of pm", () => {

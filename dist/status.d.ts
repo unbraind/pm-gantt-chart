@@ -12,6 +12,8 @@ export declare function phaseOf(item: {
     status: string;
     phase?: StatusPhase;
 }): StatusPhase;
+/** Shorten a status name for a narrow column and keep both ends, so that `waiting_for_customer` and `waiting_for_approval` stay apart. */
+export declare function shortStatus(name: string, width: number): string;
 /** Whether work on an item is over, so that no plan counts it. */
 export declare function isFinished(item: {
     status: string;

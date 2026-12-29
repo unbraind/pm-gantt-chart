@@ -22,7 +22,14 @@ export function statusPhase(status: string, registry: RuntimeStatusRegistry): St
 
 /** What the status of an item means. An item from a caller without a registry has the statuses of pm. */
 export function phaseOf(item: { status: string; phase?: StatusPhase }): StatusPhase {
-  return item.phase ?? PM_ITEM_STATUSES.find((status) => status === item.status) ?? "open";
+  const known = (value: string | undefined): StatusPhase | undefined => PM_ITEM_STATUSES.find((status) => status === value);
+  return known(item.phase) ?? known(item.status) ?? "open";
+}
+
+/** Shorten a status name for a narrow column and keep both ends, so that `waiting_for_customer` and `waiting_for_approval` stay apart. */
+export function shortStatus(name: string, width: number): string {
+  const half = Math.floor((width - 1) / 2);
+  return name.length <= width ? name : `${name.slice(0, half)}…${name.slice(-half)}`;
 }
 
 /** Whether work on an item is over, so that no plan counts it. */
