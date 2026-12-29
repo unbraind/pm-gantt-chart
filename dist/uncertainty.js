@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { analyzeRelationshipExecution, RelationshipGraph } from "@unbrained/pm-cli/sdk/graph";
 import { buildPrerequisiteGraph } from "./index.js";
+import { isFinished } from "./status.js";
 import { durationInputGraph, durationValidatedValue, validateDurationInput, validateDurationOutput } from "./duration-input.js";
 /** Portable unsigned 32-bit generator; zero is a valid nondegenerate seed. */
 function generator(seed) {
@@ -86,7 +87,7 @@ export function runValidatedIntervals(receipt, suppliedGraph) {
         || graph.get(item.id).some((id) => !ids.has(id))) || [...graph.keys()].some((id) => !ids.has(id))) {
         return refuse("invalid_graph", "Duplicate ids, missing graph rows or unresolved prerequisites.", "Supply unique ids (1..128 characters) and a complete dependency-closed graph; resolve missing references explicitly.");
     }
-    const active = corpus.filter((item) => item.status !== "closed" && item.status !== "canceled").sort((a, b) => compareIds(a.id, b.id));
+    const active = corpus.filter((item) => !isFinished(item)).sort((a, b) => compareIds(a.id, b.id));
     const activeIds = new Set(active.map((item) => item.id));
     const overrides = options.estimates ?? {};
     if (Object.keys(overrides).some((id) => !activeIds.has(id))) {

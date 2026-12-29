@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { analyzeRelationshipExecution, RelationshipGraph } from "@unbrained/pm-cli/sdk/graph";
 import { commitItemMutations, isPmCliExpectedError } from "@unbrained/pm-cli/sdk";
 import { buildPrerequisiteGraph } from "./index.ts";
+import { isFinished } from "./status.ts";
 import { ownDurationValue, durationInputGraph, durationValidatedValue, validateDurationInput, validateDurationOutput } from "./duration-input.ts";
 import type { PmItem, PrerequisiteGraph } from "./index.ts";
 
@@ -114,7 +115,7 @@ export function runValidatedResources(receipt: unknown, suppliedGraph?: Prerequi
   if (!checkedGraph.ok) return checkedGraph;
   const graph = checkedGraph.value ?? buildPrerequisiteGraph(corpus);
   const from = Date.parse(`${options.from}T00:00:00.000Z`), through = Date.parse(`${options.through}T00:00:00.000Z`), limit = options.limit ?? 20;
-  const active = corpus.filter((item) => item.status !== "closed" && item.status !== "canceled").slice().sort((a, b) => a.id < b.id ? -1 : Number(a.id > b.id));
+  const active = corpus.filter((item) => !isFinished(item)).slice().sort((a, b) => a.id < b.id ? -1 : Number(a.id > b.id));
   if (corpus.length > 2000 || active.length > 200 || options.scenarios.length > 5 || through - from > 365 * 86400000
     || [...graph.values()].reduce((n, deps) => n + deps.length, 0) > 5000) {
     return refuse("scenario_too_large", "Resource scenario exceeds its bounded work budget.", "Use at most 2000 corpus items, 200 active tasks, 5000 edges, 5 alternatives and 366 inclusive days.");

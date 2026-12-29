@@ -310,6 +310,12 @@ test("gantt command returns early with no items on an empty tracker", async () =
   assertEmptyResult(res);
 });
 
+test("gantt refuses an unknown status, also on an empty tracker", async () => {
+  for (const pmRoot of [normalRoot, emptyRoot]) {
+    await assert.rejects(harness.runCommand({ command: "gantt", pmRoot, options: { status: "revew" } }), /Unknown --status "revew"\. Valid: draft \| open/);
+  }
+});
+
 // ---------------------------------------------------------------------------
 // Command handler: status filter with no matches
 // ---------------------------------------------------------------------------

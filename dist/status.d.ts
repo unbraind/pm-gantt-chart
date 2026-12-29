@@ -5,6 +5,16 @@ export declare const PM_ITEM_STATUSES: readonly ["open", "in_progress", "blocked
 export type StatusPhase = (typeof PM_ITEM_STATUSES)[number];
 /** Read the statuses of a project, its own ones included. */
 export declare function readStatusRegistry(pmRoot: string): Promise<RuntimeStatusRegistry>;
-/** Find what a status means by its role, so that a status of the project's own, such as `review`, counts as work in progress. */
+/** Find what a status means by its roles, so that a status of the project's own, such as `review`, counts as work in progress. */
 export declare function statusPhase(status: string, registry: RuntimeStatusRegistry): StatusPhase;
+/** What the status of an item means. An item from a caller without a registry has the statuses of pm. */
+export declare function phaseOf(item: {
+    status: string;
+    phase?: StatusPhase;
+}): StatusPhase;
+/** Whether work on an item is over, so that no plan counts it. */
+export declare function isFinished(item: {
+    status: string;
+    phase?: StatusPhase;
+}): boolean;
 //# sourceMappingURL=status.d.ts.map

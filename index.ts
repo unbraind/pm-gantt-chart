@@ -8,7 +8,7 @@ import type {
 } from "@unbrained/pm-cli/sdk/authoring";
 import type { brandValues } from './brand-values.ts';
 import { runningPm } from "./running-pm.ts";
-import { PM_ITEM_STATUSES, readStatusRegistry, statusPhase, type StatusPhase } from "./status.ts";
+import { isFinished, phaseOf, readStatusRegistry, statusPhase, type StatusPhase } from "./status.ts";
 import { brandCss, brandStatus, brandStatuses, brandValue, mermaidBrand, type BrandTheme } from "./brand.ts";
 import { certifyCompleteListResult, EXIT_CODE, inspectCompleteListResult, normalizeStatusInput, PmClient, resolveAuthor, readSettings, type RuntimeStatusRegistry } from "@unbrained/pm-cli/sdk";
 import type { RelationshipKindRegistry } from "@unbrained/pm-cli/sdk";
@@ -120,11 +120,6 @@ const GROUP_BY_VALUES: GroupBy[] = [
   "status",
 ];
 type StatusFilter = string;
-
-/** What the status of an item means for the chart. */
-function phaseOf(item: PmItem): StatusPhase {
-  return item.phase ?? PM_ITEM_STATUSES.find((status) => status === item.status) ?? "open";
-}
 
 /** A fixed deadline/release date drawn as a labeled vertical marker on the
  *  timeline. Parsed from `--milestones "name=YYYY-MM-DD,..."`. `date` is the
@@ -398,7 +393,7 @@ export function classifyOffWindow(
  * Exported for tests.
  */
 export function itemProgress(item: PmItem): number {
-  if (phaseOf(item) === "closed" || phaseOf(item) === "canceled") return 100;
+  if (isFinished(item)) return 100;
 
   // 1) An explicit numeric progress signal in meta wins (some pm setups store it).
   const metaProgress = readMetaProgress(item.meta);
@@ -456,7 +451,7 @@ function checklistRatio(body: string | undefined): number | null {
  * already closed or canceled. Exported for tests.
  */
 export function isOverdue(item: PmItem, today: Date): boolean {
-  if (phaseOf(item) === "closed" || phaseOf(item) === "canceled") return false;
+  if (isFinished(item)) return false;
   const due = itemDueDate(item);
   if (!due) return false;
   const deadline = parseDate(due);
@@ -1132,7 +1127,7 @@ function runValidatedRepairs({ corpus, options, graph: storedGraph }: ValidatedI
   const maxProposals = options.maxProposals ?? 5;
   const maxEvaluations = options.maxEvaluations ?? 5000;
   const byId = new Map(corpus.map((item) => [item.id, item]));
-  const items = corpus.filter((item) => item.status !== "closed" && item.status !== "canceled").sort((a, b) => a.id.localeCompare(b.id));
+  const items = corpus.filter((item) => !isFinished(item)).sort((a, b) => a.id.localeCompare(b.id));
   if (corpus.length > 200 || [...graph.values()].reduce((sum, deps) => sum + deps.length, 0) > 2000) {
     return repairRefusal("scenario_too_large", "Scenario exceeds 200 items or 2000 ordering edges.", "Select a complete dependency-closed scenario within these limits.");
   }
@@ -1502,7 +1497,9 @@ function renderGantt(
 
     // Item title (truncated); mark critical-path items with a leading *
     const rawTitle = row.critical ? `*${item.title}` : item.title;
-    const itemLabel = rawTitle.slice(0, COL_ITEM).padEnd(COL_ITEM);
+    // The mark shows only what a status of the project's own means, so its name follows the title.
+    const ownName = item.status === phaseOf(item) ? "" : ` (${item.status.slice(0, 12)})`;
+    const itemLabel = (rawTitle.slice(0, COL_ITEM - ownName.length) + ownName).padEnd(COL_ITEM);
 
     // Status symbol
     const st = statusSymbol(phaseOf(item));
@@ -2383,7 +2380,7 @@ function renderSvg(rows: GanttRow[], opts: GanttOptions, windowStart: Date): str
     parts.push(`<text x="${ix}" y="${y + 31}" font-size="11">${svgEscape(svgLabel((row.critical ? '* ' : '') + row.item.title, ITEM_W - 12, 11))}</text></g>`);
     const sx = PAD + GROUP_W + ITEM_W + 4;
     parts.push(`<rect class="chip" x="${sx}" y="${y + 18}" width="98" height="20" rx="3" fill="var(--pm-status-${status}-bg)" stroke="var(--pm-status-${status}-border)"/>`);
-    parts.push(`<text class="status-label data" x="${sx + 5}" y="${y + 31}" font-size="9" style="fill:var(--pm-status-${status}-fg)">${svgEscape(row.item.status)}</text>`);
+    parts.push(`<text class="status-label data" x="${sx + 5}" y="${y + 31}" font-size="9" style="fill:var(--pm-status-${status}-fg)">${svgEscape(row.item.status.length > 16 ? `${row.item.status.slice(0, 15)}…` : row.item.status)}</text>`);
     for (let w = 0; w < weeks; w++) {
       const cx = chartX + w * colW;
       if (row.startWeek === null) {
@@ -2900,9 +2897,8 @@ function readDriftSnapshot(options: Record<string, unknown>, side: "before" | "a
 async function readDurationCorpus(pmRoot: string) {
   try {
     const registry = await readStatusRegistry(pmRoot);
-    // The plans count every item that is neither closed nor canceled, so a finished status of the project's own takes the name of pm.
     const items = (certifyCompleteListResult(await PmClient.forActiveExtensionHost({ pmRoot }).listAllComplete()).items as PmItem[])
-      .map((item) => ["closed", "canceled"].includes(statusPhase(item.status, registry)) ? { ...item, status: statusPhase(item.status, registry) } : item);
+      .map((item) => ({ ...item, phase: statusPhase(item.status, registry) }));
     return { ok: true as const, items };
   } catch {
     return { ok: false as const, code: "invalid_estimate" as const, message: "Cannot read sampling inputs.",
@@ -2974,7 +2970,7 @@ async function filterByStatus(items: PmItem[], statusFilter: StatusFilter, pmRoo
   if (wanted === undefined) {
     throw new CommandError(`Unknown --status "${statusFilter}". Valid: ${[...registry.by_id.keys()].join(" | ")} | all.`, EXIT_CODE.USAGE);
   }
-  return items.filter((item) => (normalizeStatusInput(item.status, registry) ?? item.status) === wanted);
+  return items.filter((item) => normalizeStatusInput(item.status, registry) === wanted);
 }
 
 /**
@@ -3386,12 +3382,11 @@ export default defineExtension({
         const opts = resolveGanttOptions(ctx.options);
 
         const allItems = await fetchItems(ctx.pm_root);
+        const items = await filterByStatus(allItems, opts.statusFilter, ctx.pm_root);
         if (allItems.length === 0) {
           console.error("No pm items found. Add some items first.");
           return { chart: null, itemCount: 0 };
         }
-
-        const items = await filterByStatus(allItems, opts.statusFilter, ctx.pm_root);
         if (items.length === 0) {
           console.error(`No items with status "${opts.statusFilter}". Try --status all.`);
           return { chart: null, itemCount: 0, warning: `No items with status "${opts.statusFilter}"` };

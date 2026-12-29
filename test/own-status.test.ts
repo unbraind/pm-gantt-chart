@@ -4,8 +4,9 @@ import { chmodSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { resolveRuntimeStatusRegistry } from "@unbrained/pm-cli/sdk";
+import { completionIntervals } from "../index.ts";
 import { runningPm } from "../running-pm.ts";
-import { statusPhase } from "../status.ts";
+import { isFinished, statusPhase } from "../status.ts";
 import { packedTracker } from "./tracker-fixture.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -30,19 +31,31 @@ test("a status of the project's own is drawn by its role", async (t) => {
   assert.match(mermaid, /Sent out \[own-\w+\] \(shipped\) :done,/);
   assert.match(mermaid, /Waiting \[own-\w+\] \(open\) :t\d/);
   assert.equal((JSON.parse(pm(["gantt", "--status", "review", "--json"]).stdout) as { itemCount: number }).itemCount, 1);
+  assert.match(pm(["gantt"]).stdout, /Look at it \(review\) +▶/, "the terminal chart names the status too");
   const typo = pm(["gantt", "--status", "revew"]);
   assert.equal(typo.status, 2);
   assert.match(typo.stderr, /Unknown --status "revew"\. Valid: .*review \| shipped \| all\./);
   assert.ok(!existsSync(used), "the chart is read with the pm that runs the command");
 });
 
-test("each role has a phase, and the statuses of pm keep theirs", () => {
+test("each role has a phase, also for the statuses of pm", () => {
   const registry = resolveRuntimeStatusRegistry({ statuses: [
     { id: "review", roles: ["active"] }, { id: "waiting", roles: ["blocked"] }, { id: "idea", roles: ["draft"] },
     { id: "shipped", roles: ["terminal"] }, { id: "dropped", roles: ["terminal", "terminal_canceled"] },
+    { id: "open", roles: ["active", "default_open"] }, { id: "in_progress", roles: ["active"] }, { id: "closed", roles: ["active"] },
   ] } as unknown as Parameters<typeof resolveRuntimeStatusRegistry>[0]);
-  assert.deepEqual(["review", "waiting", "idea", "shipped", "dropped", "unknown", "closed", "in_progress"].map((status) => statusPhase(status, registry)),
-    ["in_progress", "blocked", "draft", "closed", "canceled", "open", "closed", "in_progress"]);
+  // A project can also give a status of pm another role: here closed is active.
+  assert.deepEqual(["review", "waiting", "idea", "shipped", "dropped", "unknown", "open", "in_progress", "closed"].map((status) => statusPhase(status, registry)),
+    ["in_progress", "blocked", "draft", "closed", "canceled", "open", "open", "in_progress", "in_progress"]);
+});
+
+test("the plans leave out what a status of the project's own calls finished", () => {
+  const items = [{ id: "done", title: "Sent out", status: "shipped", phase: "closed" as const }, { id: "todo", title: "Look at it", status: "review", phase: "in_progress" as const }]
+    .map((item) => ({ ...item, estimated_minutes: 480 }));
+  const plan = completionIntervals(items, { from: "2026-01-05", seed: 1 });
+  assert.ok(plan.ok, JSON.stringify(plan));
+  assert.deepEqual(plan.items!.map(({ id }) => id), ["todo"]);
+  assert.deepEqual(["closed", "canceled", "open", "review"].map((status) => isFinished({ status })), [true, true, false, false]);
 });
 
 test("the running pm is started, or the one of the PATH outside of pm", () => {
