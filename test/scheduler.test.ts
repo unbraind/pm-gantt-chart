@@ -801,9 +801,9 @@ test("resolveGanttOptions falls back to milestone group-by for an invalid value"
   assert.equal(opts.groupBy, "milestone");
 });
 
-test("resolveGanttOptions falls back to all status for an invalid value", () => {
-  const opts = resolveGanttOptions({ status: "bogus" });
-  assert.equal(opts.statusFilter, "all");
+test("resolveGanttOptions keeps the status for the check against the project", () => {
+  assert.equal(resolveGanttOptions({}).statusFilter, "all");
+  assert.equal(resolveGanttOptions({ status: "review" }).statusFilter, "review");
 });
 
 test("resolveGanttOptions anchors the window to the Monday of a Sunday --from date", () => {

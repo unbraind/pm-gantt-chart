@@ -1,0 +1,26 @@
+id: pm-gantt-chart-running-pm
+title: The chart is read with the first pm on the PATH instead of the running one
+description: "pm gantt starts pm by name. When another version comes first on the PATH, that one reads the project. Without a global pm, and on Windows, the command fails with spawnSync pm ENOENT."
+type: Issue
+status: closed
+priority: 1
+tags: []
+created_at: "2026-12-29T06:59:15.315Z"
+updated_at: "2026-12-29T06:59:21.995Z"
+closed_at: "2026-12-29T06:59:21.133Z"
+completed_at: "2026-12-29T06:59:21.133Z"
+author: claude-orchestrator
+estimated_minutes: 45
+acceptance_criteria: The pm that runs the command also reads the project; a script outside of pm still uses the pm of the PATH
+repro_steps: "PATH=<folder with an older pm>:$PATH node <new pm>/dist/cli.js gantt"
+resolution: running-pm.ts finds the package of the running pm from the started script and starts its entry with the same Node.
+expected_result: The older pm is not called
+actual_result: "A test puts a pm that must not be used first on the PATH. Measured before: one call to the pm of the PATH; now none."
+files[3]{path,scope}:
+  index.ts,project
+  running-pm.ts,project
+  test/own-status.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  npm run build && node --test test/own-status.test.ts,project,claude-orchestrator,"2026-12-29T06:59:20.254Z",local_mutation,fix/running-pm
+close_reason: "The chart is read with the first pm on the PATH instead of the running one: repaired"
+body: ""

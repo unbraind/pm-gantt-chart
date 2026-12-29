@@ -1,0 +1,27 @@
+id: pm-gantt-chart-own-status
+title: One item with a status of the project's own stops every chart
+description: "pm gantt and pm gantt export accept the six statuses of pm only. When a project registers another one with pm schema add-status and one item has it, both commands refuse the whole project. --status with an unknown name shows all items without a word."
+type: Issue
+status: closed
+priority: 1
+tags: []
+created_at: "2026-12-29T06:59:06.325Z"
+updated_at: "2026-12-29T06:59:13.591Z"
+closed_at: "2026-12-29T06:59:12.657Z"
+completed_at: "2026-12-29T06:59:12.657Z"
+author: claude-orchestrator
+estimated_minutes: 90
+acceptance_criteria: A status of the project's own is drawn by its role and keeps its name; --status takes it; an unknown --status is refused with the valid names; the plans treat a finished status of the project's own as finished
+repro_steps: pm schema add-status review --role active; pm update <id> --status review; pm gantt
+resolution: "status.ts reads the status registry of the project and finds the phase of a status by its role. The renderers use the phase for marks, colors and order, and the name as text."
+expected_result: The chart shows the item with the mark for work in progress
+actual_result: "Tried in a real project with an active and a finished status. Tests install the packed package and check the marks, the filter and the refusal of a typo."
+files[4]{path,scope}:
+  index.ts,project
+  README.md,project
+  status.ts,project
+  test/own-status.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  npm run build && node --test test/own-status.test.ts,project,claude-orchestrator,"2026-12-29T06:59:11.766Z",local_mutation,fix/running-pm
+close_reason: "One item with a status of the project's own stops every chart: repaired"
+body: ""

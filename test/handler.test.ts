@@ -310,6 +310,12 @@ test("gantt command returns early with no items on an empty tracker", async () =
   assertEmptyResult(res);
 });
 
+test("gantt refuses an unknown status, also on an empty tracker", async () => {
+  for (const pmRoot of [normalRoot, emptyRoot]) {
+    await assert.rejects(harness.runCommand({ command: "gantt", pmRoot, options: { status: "revew" } }), /Unknown --status "revew"\. Valid: draft \| open/);
+  }
+});
+
 // ---------------------------------------------------------------------------
 // Command handler: status filter with no matches
 // ---------------------------------------------------------------------------
@@ -844,9 +850,8 @@ test("command and exporter refuse every independent incomplete or malformed enve
     ["missing row id", completeListAllEnvelope({ items: [{ title: "Fixture", status: "open" }] }), /invalid_item_id/],
     ["empty row id", completeListAllEnvelope({ items: [{ id: " ", title: "Fixture", status: "open" }] }), /invalid_item_id/],
     ["duplicate row id", completeListAllEnvelope({ items: [{ id: "same", title: "A", status: "open" }, { id: "same", title: "B", status: "open" }], count: 2, total: 2 }), /duplicate_item_id/],
-    ["non-string title", completeListAllEnvelope({ items: [{ id: "fixture-1", title: 1, status: "open" }] }), /must have a string title and a supported status/],
-    ["non-string status", completeListAllEnvelope({ items: [{ id: "fixture-1", title: "Fixture", status: 1 }] }), /must have a string title and a supported status/],
-    ["unsupported status", completeListAllEnvelope({ items: [{ id: "fixture-1", title: "Fixture", status: "invented" }] }), /must have a string title and a supported status/],
+    ["non-string title", completeListAllEnvelope({ items: [{ id: "fixture-1", title: 1, status: "open" }] }), /must have a string title and a string status/],
+    ["non-string status", completeListAllEnvelope({ items: [{ id: "fixture-1", title: "Fixture", status: 1 }] }), /must have a string title and a string status/],
     ["non-string optional field", completeListAllEnvelope({ items: [{ id: "fixture-1", title: "Fixture", status: "open", deadline: 1 }] }), /field deadline must be a string/],
     ["invalid priority", completeListAllEnvelope({ items: [{ id: "fixture-1", title: "Fixture", status: "open", priority: {} }] }), /priority must be a string or number/],
     ["tags not an array", completeListAllEnvelope({ items: [{ id: "fixture-1", title: "Fixture", status: "open", tags: "agent" }] }), /tags must be an array of strings/],

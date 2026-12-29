@@ -1,4 +1,5 @@
 import type { ExtensionApi } from "@unbrained/pm-cli/sdk/authoring";
+import { type StatusPhase } from "./status.ts";
 import type { RelationshipKindRegistry } from "@unbrained/pm-cli/sdk";
 import type { ContractsResult } from "@unbrained/pm-cli/sdk/runtime";
 export { calibrateObservedDurations } from "./calibration.ts";
@@ -18,15 +19,12 @@ interface PmDependency {
     kind?: string;
     created_at?: string;
 }
-/** Core lifecycle states the renderer can order and encode consistently. */
-declare const PM_ITEM_STATUSES: readonly ["open", "in_progress", "blocked", "closed", "canceled", "draft"];
-/** Runtime-validated lifecycle state accepted from `pm list --all`. */
-type PmItemStatus = (typeof PM_ITEM_STATUSES)[number];
 interface PmItem {
     id: string;
     title: string;
     body?: string;
-    status: PmItemStatus;
+    status: string;
+    phase?: StatusPhase;
     priority?: string | number;
     type?: string;
     tags?: string[];
@@ -42,7 +40,7 @@ interface PmItem {
     created_at?: string;
 }
 type GroupBy = "milestone" | "sprint" | "release" | "tag" | "type" | "assignee" | "status";
-type StatusFilter = PmItemStatus | "all";
+type StatusFilter = string;
 /** A fixed deadline/release date drawn as a labeled vertical marker on the
  *  timeline. Parsed from `--milestones "name=YYYY-MM-DD,..."`. `date` is the
  *  local-midnight Date the milestone lands on. */
