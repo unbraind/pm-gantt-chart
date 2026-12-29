@@ -2,11 +2,30 @@ id: pm-gantt-chart-stale-revert-proofs
 title: "The revert proofs run nowhere, and three of them no longer work"
 description: "test/revert-*.ts change one source line each and expect a test to fail. No script, test or workflow runs them. revert-resources.ts and revert-uncertainty.ts stop at a line that is no longer in the source (non-string horizon type guard, estimate-file refusal), and revert-review.ts copies index.ts without the modules that it imports since October. They prove nothing."
 type: Issue
+pm_format_version: 2
 status: open
 priority: 3
 tags: []
 created_at: "2026-12-29T08:02:17.962Z"
-updated_at: "2026-12-29T08:02:27.609Z"
+updated_at: "2026-12-29T20:18:59.304Z"
 author: claude-orchestrator
 acceptance_criteria: "Every proof finds its line and is caught by a test; CI Deep runs them, or they are removed with a reason"
+comments[4]{created_at,author,text}:
+  "2026-12-29T20:01:02.119Z",codex-agent,Checking each existing mutation against the current source and its regression test. The proof runner will isolate source changes and require the selected test to fail under the mutation and pass on current source.
+  "2026-12-29T20:06:23.091Z",codex-agent,"The horizon guard now lives in the shared duration validator. The estimate-file remedy is emitted from the shared file-reader result, and the duration-output parser now uses a resolved rule. Renewed those anchors. The review and Triplicate probes now use current disposable source and targeted assertions. The pinned SDK still rejects a resource selection when its target match is removed, as the existing packed selection regression demonstrates."
+  "2026-12-29T20:13:47.531Z",codex-agent,"The full-depth Node 26 npm run exceeded the five-minute CI budget after 42 completed mutations. The proof suite remains available through npm run test:reverts. To fit CI Deep, use fixed-case probes for the schedule-file limits and SDK-only temporary tracker tests for the two packed cases, while keeping the full property and pack tests in the release gates."
+  "2026-12-29T20:18:51.686Z",codex-agent,"Full-depth npm run test:reverts on Node 26.13.0 and npm 11.20.0 passed all ten scripts in 326.871 seconds via pm test --run --progress. All 46 individual mutations caused assertion failures and their restored cases passed. A missing anchor and a duplicate anchor were both rejected before testing. Typecheck, build, build:test, lint, docstring and duplication gates passed. The full proof run remains manual because it exceeded five minutes."
+files[8]{path,scope}:
+  test/duration-output.test.ts,project
+  test/proof-fixture.ts,project
+  test/resources.test.ts,project
+  test/revert-resources.ts,project
+  test/revert-review.ts,project
+  test/revert-uncertainty.ts,project
+  test/triplicate-visuals.test.ts,project
+  test/uncertainty.test.ts,project
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref},updated_by,updated_at}:
+  "npm run test:reverts",project,480,codex-agent,"2026-12-29T20:06:35.866Z",local_mutation,test/working-revert-proofs,codex-agent,"2026-12-29T20:13:05.576Z"
+docs[1]{path,scope}:
+  .github/workflows/ci-deep.yml,project
 body: ""
