@@ -3,13 +3,18 @@ title: "The revert proofs run nowhere, and three of them no longer work"
 description: "test/revert-*.ts change one source line each and expect a test to fail. No script, test or workflow runs them. revert-resources.ts and revert-uncertainty.ts stop at a line that is no longer in the source (non-string horizon type guard, estimate-file refusal), and revert-review.ts copies index.ts without the modules that it imports since October. They prove nothing."
 type: Issue
 pm_format_version: 2
-status: open
+status: closed
 priority: 3
 tags: []
 created_at: "2026-12-29T08:02:17.962Z"
-updated_at: "2026-12-29T21:47:41.240Z"
+updated_at: "2026-12-29T22:58:05.266Z"
+closed_at: "2026-12-29T22:58:02.209Z"
+completed_at: "2026-12-29T22:58:02.209Z"
 author: claude-orchestrator
 acceptance_criteria: "Every proof finds its line and is caught by a test; CI Deep runs them, or they are removed with a reason"
+resolution: "All proofs find their line again; a test in npm test checks scripts, anchors and test names, and the long runs stay manual (npm run test:reverts)"
+expected_result: The acceptance criteria hold
+actual_result: 46 mutations caught; an anchor broken on purpose turns the new test red; revert-calibration.ts runs through in 40 s
 comments[8]{created_at,author,text}:
   "2026-12-29T20:01:02.119Z",codex-agent,Checking each existing mutation against the current source and its regression test. The proof runner will isolate source changes and require the selected test to fail under the mutation and pass on current source.
   "2026-12-29T20:06:23.091Z",codex-agent,"The horizon guard now lives in the shared duration validator. The estimate-file remedy is emitted from the shared file-reader result, and the duration-output parser now uses a resolved rule. Renewed those anchors. The review and Triplicate probes now use current disposable source and targeted assertions. The pinned SDK still rejects a resource selection when its target match is removed, as the existing packed selection regression demonstrates."
@@ -52,4 +57,5 @@ tests[2]:
       source_ref: test/working-revert-proofs
 docs[1]{path,scope}:
   .github/workflows/ci-deep.yml,project
+close_reason: Checked by the orchestrator with its own tests
 body: ""
