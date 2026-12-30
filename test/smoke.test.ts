@@ -125,7 +125,7 @@ test("README installs the unpinned registry package in project scope", () => {
   const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8")) as { pm_min_version: string };
   const minimum = manifest.pm_min_version;
   assert.match(minimum, /^\d+\.\d+\.\d+$/u);
-  const installation = readFileSync(new URL("../README.md", import.meta.url), "utf8")
+  const installation = readFileSync(new URL("../README.md", import.meta.url), "utf8").replace(/\r\n/g, "\n")
     .split("## Installation\n")[1]?.split("\n## ")[0];
   assert.ok(installation, "installation instructions must be present");
   assert.ok(installation.includes(`Requires pm CLI \`${minimum}\` or newer`), "installation prose must name the declared consumer minimum");
@@ -133,12 +133,12 @@ test("README installs the unpinned registry package in project scope", () => {
     .map(([, block]) => block.split("\n"));
   assert.deepEqual(commandBlocks, [
     [
-      "npx -y @unbrained/pm-cli init --defaults --agent-guidance skip",
-      "npx -y @unbrained/pm-cli package install npm:pm-gantt-chart --project",
+      "npx -y @unbrained/pm-cli@latest init --defaults --agent-guidance skip",
+      "npx -y @unbrained/pm-cli@latest package install npm:pm-gantt-chart --project",
     ],
     [
-      "bunx @unbrained/pm-cli init --defaults --agent-guidance skip",
-      "bunx @unbrained/pm-cli package install npm:pm-gantt-chart --project",
+      "bunx @unbrained/pm-cli@latest init --defaults --agent-guidance skip",
+      "bunx @unbrained/pm-cli@latest package install npm:pm-gantt-chart --project",
     ],
   ]);
   assert.doesNotMatch(installation, /pm install (?:github\.com\/)?unbraind\//);
