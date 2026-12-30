@@ -9,6 +9,10 @@
 - One item with a status of the project's own stops every chart ([pm-gantt-chart-own-status](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-own-status.toon))
 - The chart is read with the first pm on the PATH instead of the running one ([pm-gantt-chart-running-pm](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-running-pm.toon))
 
+### Other
+
+- Keep README install commands working ([pm-gantt-chart-rfop](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/tasks/pm-gantt-chart-rfop.toon))
+
 ### Dependencies
 
 - Bump pm-brand ([#362](https://github.com/unbraind/pm-gantt-chart/pull/362))
