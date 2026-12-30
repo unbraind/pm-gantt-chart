@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Keep README install commands working ([pm-gantt-chart-rfop](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/tasks/pm-gantt-chart-rfop.toon))
+
+### Dependencies
+
+- Bump minimatch from 11.0.10 to 11.0.31 ([#366](https://github.com/unbraind/pm-gantt-chart/pull/366))
+
 ## 2026.12.30 - 2026-12-30
 
 ### Fixed

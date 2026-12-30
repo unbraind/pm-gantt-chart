@@ -37,15 +37,15 @@ the consumer floor is independently exercised by packed npm acceptance.
 In a plain project directory, initialize a tracker and activate the published package:
 
 ```sh
-npx -y @unbrained/pm-cli@2026.10.20 init --defaults --agent-guidance skip
-npx -y @unbrained/pm-cli@2026.10.20 install npm:pm-gantt-chart@2026.10.20 --project
+npx -y @unbrained/pm-cli@latest init --defaults --agent-guidance skip
+npx -y @unbrained/pm-cli@latest package install npm:pm-gantt-chart --project
 ```
 
 With Bun:
 
 ```sh
-bunx @unbrained/pm-cli@2026.10.20 init --defaults --agent-guidance skip
-bunx @unbrained/pm-cli@2026.10.20 install npm:pm-gantt-chart@2026.10.20 --project
+bunx @unbrained/pm-cli@latest init --defaults --agent-guidance skip
+bunx @unbrained/pm-cli@latest package install npm:pm-gantt-chart --project
 ```
 
 Use the explicit `npm:` source: an owner/repository shorthand is interpreted as a
