@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Keep README install commands working ([pm-gantt-chart-rfop](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/tasks/pm-gantt-chart-rfop.toon))
+
+### Dependencies
+
+- Bump minimatch from 11.0.10 to 11.0.31 ([#366](https://github.com/unbraind/pm-gantt-chart/pull/366))
+
 ## 2026.12.30 - 2026-12-30
 
 ### Fixed
@@ -8,10 +18,6 @@
 - Work with pm 2026.12.29 ([pm-gantt-chart-pm-2026-12-29](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-pm-2026-12-29.toon))
 - One item with a status of the project's own stops every chart ([pm-gantt-chart-own-status](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-own-status.toon))
 - The chart is read with the first pm on the PATH instead of the running one ([pm-gantt-chart-running-pm](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-running-pm.toon))
-
-### Other
-
-- Keep README install commands working ([pm-gantt-chart-rfop](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/tasks/pm-gantt-chart-rfop.toon))
 
 ### Dependencies
 
