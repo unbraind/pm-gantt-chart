@@ -722,10 +722,6 @@ function computeSlack(items, schedule, graph = buildPrerequisiteGraph(items)) {
         const cached = latestFinish.get(id);
         if (cached)
             return cached;
-        // All callers (the result loop at the bottom and the recursive successor
-        // walk below) guard on schedule.get(id) before invoking lf, so entry is
-        // always defined here — the former unscheduled fallback was unreachable.
-        const entry = schedule.get(id);
         if (visiting.has(id)) {
             // Cycle guard: contribute no successor constraint (mirror other passes).
             return projectEnd;
