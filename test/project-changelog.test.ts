@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test, { type TestContext } from "node:test";
 import { PmClient } from "@unbrained/pm-cli/sdk";
+import { projectChangelog } from "../scripts/pm-changelog.ts";
 
 const repo = resolve(import.meta.dirname, "..");
 const manifest = JSON.parse(readFileSync(join(repo, "package.json"), "utf8")) as { scripts: Record<string, string> };
@@ -224,4 +225,20 @@ test("forwarded pm arguments retain flag-shaped values instead of enabling wrapp
   assert.equal(diagnostic.refusal.surface, "--github-step-summary");
   assert.equal(readFileSync(join(f.root, "CHANGELOG.md"), "utf8"), "Preserve default artifact.\n");
   assert.equal(existsSync(join(f.root, "step-summary.md")), false);
+});
+
+test("a changelog run that cannot start or is killed does not count as success", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "gantt-changelog-failure-"));
+  const { GITHUB_STEP_SUMMARY: summary, NODE_OPTIONS: nodeOptions } = process.env;
+  t.after(() => {
+    rmSync(root, { recursive: true, force: true });
+    if (summary === undefined) delete process.env.GITHUB_STEP_SUMMARY; else process.env.GITHUB_STEP_SUMMARY = summary;
+    if (nodeOptions === undefined) delete process.env.NODE_OPTIONS; else process.env.NODE_OPTIONS = nodeOptions;
+  });
+  delete process.env.GITHUB_STEP_SUMMARY;
+  assert.throws(() => projectChangelog(["--github-step-summary"], root), /requires GITHUB_STEP_SUMMARY/);
+  assert.throws(() => projectChangelog([], join(root, "missing")), { code: "ENOENT" });
+  writeFileSync(join(root, "killed.cjs"), "process.kill(process.pid, 'SIGKILL');");
+  process.env.NODE_OPTIONS = `--require ${JSON.stringify(join(root, "killed.cjs"))}`;
+  assert.equal(projectChangelog([], root), 1);
 });
