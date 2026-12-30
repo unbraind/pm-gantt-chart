@@ -1,0 +1,21 @@
+id: pm-gantt-chart-rfop
+title: Keep README install commands working
+description: Use unpinned registry install examples and verify the README in a clean pm project.
+type: Task
+status: open
+priority: 2
+tags: []
+created_at: "2026-12-30T05:36:46.519Z"
+updated_at: "2026-12-30T05:39:19.727Z"
+author: codex-agent
+comments[2]{created_at,author,text}:
+  "2026-12-30T05:36:52.790Z",codex-agent,Check the published install and replay user shell examples in a clean project. Add a network-free regression for the README install syntax.
+  "2026-12-30T05:39:16.901Z",codex-agent,"The October host exited 4 in a project pinned to pm 2026.12.29. The unpinned registry command activated the package in the same project. All seven user shell blocks were replayed in a clean project with both launchers, synthetic item IDs and estimates. Repair returned the expected one-move proposal after supplying estimated effort. The changed README assertion failed 1 of 1 on the original README. The smoke file passed 5 of 5 directly and through pm test."
+files[2]{path,scope}:
+  README.md,project
+  test/smoke.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  timeout 30s node --test --test-concurrency=2 test/smoke.test.ts,project,codex-agent,"2026-12-30T05:37:46.415Z",local_mutation,docs/working-first-commands
+docs[1]{path,scope}:
+  README.md,project
+body: ""

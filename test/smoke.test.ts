@@ -121,7 +121,7 @@ test("preflight override is scoped to pm-gantt-chart's owned command paths", asy
   assert.deepEqual(res.warnings, [], "no warnings from empty delta");
 });
 
-test("README installs the registry package with the declared minimum SDK in project scope", () => {
+test("README installs the unpinned registry package in project scope", () => {
   const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8")) as { pm_min_version: string };
   const minimum = manifest.pm_min_version;
   assert.match(minimum, /^\d+\.\d+\.\d+$/u);
@@ -133,12 +133,12 @@ test("README installs the registry package with the declared minimum SDK in proj
     .map(([, block]) => block.split("\n"));
   assert.deepEqual(commandBlocks, [
     [
-      `npx -y @unbrained/pm-cli@${minimum} init --defaults --agent-guidance skip`,
-      `npx -y @unbrained/pm-cli@${minimum} install npm:pm-gantt-chart@2026.10.20 --project`,
+      "npx -y @unbrained/pm-cli init --defaults --agent-guidance skip",
+      "npx -y @unbrained/pm-cli package install npm:pm-gantt-chart --project",
     ],
     [
-      `bunx @unbrained/pm-cli@${minimum} init --defaults --agent-guidance skip`,
-      `bunx @unbrained/pm-cli@${minimum} install npm:pm-gantt-chart@2026.10.20 --project`,
+      "bunx @unbrained/pm-cli init --defaults --agent-guidance skip",
+      "bunx @unbrained/pm-cli package install npm:pm-gantt-chart --project",
     ],
   ]);
   assert.doesNotMatch(installation, /pm install (?:github\.com\/)?unbraind\//);
