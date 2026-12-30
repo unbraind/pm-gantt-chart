@@ -83,6 +83,10 @@ jobs:
         run: npm run release:check
 
       - name: Full Bun release gate
+        env:
+          # The npm gate runs the same tests on the same Node at full depth, so the long random
+          # series need no second run.
+          PM_TEST_DEPTH: quick
         run: bun run release:check
 
       - name: Verify Bun can install the package graph
