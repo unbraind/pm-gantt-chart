@@ -165,6 +165,12 @@ function isoDay(d) {
     const day = String(d.getDate()).padStart(2, "0");
     return `${y}-${m}-${day}`;
 }
+/** Complete a range that has only one date to one week. Without any date there is no range. */
+function effectiveSpan(start, end) {
+    if (start)
+        return { start, end: end ?? addWeeks(start, 1) };
+    return end && { start: addWeeks(end, -1), end };
+}
 /**
  * Given a date range [start, end] and the chart window [windowStart, windowEnd),
  * compute the 0-based week indices that are "active" for this item.
@@ -172,12 +178,10 @@ function isoDay(d) {
  */
 function computeWeekRange(itemStart, itemEnd, windowStart, totalWeeks) {
     const windowEnd = addWeeks(windowStart, totalWeeks);
-    // If both dates are absent → undated
-    if (!itemStart && !itemEnd)
+    const span = effectiveSpan(itemStart, itemEnd);
+    if (!span)
         return null;
-    // Clamp: if only one date is known, use a 1-week span
-    const effectiveStart = itemStart ?? (itemEnd ? addWeeks(itemEnd, -1) : windowStart);
-    const effectiveEnd = itemEnd ?? (itemStart ? addWeeks(itemStart, 1) : windowEnd);
+    const { start: effectiveStart, end: effectiveEnd } = span;
     // Check if this item overlaps the window at all
     if (effectiveEnd <= windowStart || effectiveStart >= windowEnd) {
         return null;
@@ -209,14 +213,12 @@ function computeWeekRange(itemStart, itemEnd, windowStart, totalWeeks) {
  * the two never disagree about overlap.
  */
 export function classifyOffWindow(itemStart, itemEnd, windowStart, totalWeeks) {
-    if (!itemStart && !itemEnd)
+    const span = effectiveSpan(itemStart, itemEnd);
+    if (!span)
         return "undated";
-    const windowEnd = addWeeks(windowStart, totalWeeks);
-    const effectiveStart = itemStart ?? (itemEnd ? addWeeks(itemEnd, -1) : windowStart);
-    const effectiveEnd = itemEnd ?? (itemStart ? addWeeks(itemStart, 1) : windowEnd);
-    if (effectiveEnd <= windowStart)
+    if (span.end <= windowStart)
         return "before";
-    if (effectiveStart >= windowEnd)
+    if (span.start >= addWeeks(windowStart, totalWeeks))
         return "after";
     // Overlaps the window (caller should have used computeWeekRange); default to
     // "undated" only as a defensive fallback that should never be reached.
@@ -720,13 +722,9 @@ function computeSlack(items, schedule, graph = buildPrerequisiteGraph(items)) {
         const cached = latestFinish.get(id);
         if (cached)
             return cached;
-        // All callers (the result loop at the bottom and the recursive successor
-        // walk below) guard on schedule.get(id) before invoking lf, so entry is
-        // always defined here — the former unscheduled fallback was unreachable.
-        const entry = schedule.get(id);
         if (visiting.has(id)) {
             // Cycle guard: contribute no successor constraint (mirror other passes).
-            return projectEnd ?? entry.end;
+            return projectEnd;
         }
         visiting.add(id);
         // Start from the project's latest finish.  projectEnd is always
@@ -1340,9 +1338,9 @@ function renderMermaid(rows, opts, windowStart) {
         // Mermaid task end dates are exclusive, but row.end is the inclusive last
         // work day, so advance it one day to keep durations honest (a 1-day task
         // renders as exactly one day rather than collapsing).
-        const startDate = row.start ?? (item.created_at ? parseDate(item.created_at) : null);
-        const due = itemDueDate(item);
-        const endDate = row.end ? addDays(row.end, 1) : (due ? parseDate(due) : null);
+        // A row without a date has none in its item either: buildRows reads created_at and the deadline.
+        const startDate = row.start;
+        const endDate = row.end && addDays(row.end, 1);
         let start;
         let end;
         if (startDate && endDate) {

@@ -196,7 +196,10 @@ test("resolveGanttOptions derives weeks from --from/--to and validates dates", (
   assert.ok(opts.weeks >= 4 && opts.weeks <= 5, "from..to spans ~4 weeks");
   assert.throws(() => resolveGanttOptions({ from: "2026-06-01", to: "2026-05-01" }), /before/);
   assert.throws(() => resolveGanttOptions({ from: "not-a-date" }), /Invalid --from/);
+  assert.throws(() => resolveGanttOptions({ to: "not-a-date" }), /Invalid --to date: "not-a-date"/);
   assert.throws(() => resolveGanttOptions({ "default-duration": "0" }), /default-duration/);
+  assert.equal(resolveGanttOptions({ "default-duration": "3" }).defaultDuration, 3);
+  assert.equal(resolveGanttOptions({ "default-duration": "9999" }).defaultDuration, 365);
 });
 
 test("buildRows with --critical-only keeps only critical-path items", () => {
@@ -1014,4 +1017,13 @@ test("computeCriticalPath tie-breaker with mixed deadlines uses ?? fallback for 
   ]);
   assert.ok(crit.has("P") && crit.has("A"), "chain with deadline wins over undated chain");
   assert.ok(!crit.has("Q") && !crit.has("B"), "undated chain is not critical");
+});
+
+test("buildRows puts items without a group last, in whatever order they arrive", () => {
+  const opts = resolveGanttOptions({ "group-by": "assignee" });
+  const items = [["1", undefined], ["2", "zoe"], ["3", undefined], ["4", "adam"]].map(([id, assignee]) => ({ ...chainItems()[0]!, id: id!, assignee })) as PmItem[];
+  for (const order of [items, [...items].reverse()]) {
+    const rows = buildRows(order, opts, opts.windowStart);
+    assert.deepEqual([...new Set(rows.map((row) => row.item.assignee))], ["adam", "zoe", undefined]);
+  }
 });

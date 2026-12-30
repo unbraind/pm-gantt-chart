@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Removed
+
+- Test or remove the code that merged coverage reported as covered ([pm-gantt-chart-hidden-coverage-gaps](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/tasks/pm-gantt-chart-hidden-coverage-gaps.toon))
+
 ### Other
 
 - Keep README install commands working ([pm-gantt-chart-rfop](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/tasks/pm-gantt-chart-rfop.toon))

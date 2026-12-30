@@ -1,0 +1,23 @@
+id: pm-gantt-chart-hidden-coverage-gaps
+title: Test or remove the code that merged coverage reported as covered
+description: Node hides branches when it merges the coverage of child processes. The raw files show 14 spots in pm-gantt-chart that no test process ran.
+type: Task
+status: closed
+priority: 2
+tags: []
+created_at: "2026-12-30T12:29:45.000Z"
+updated_at: "2026-12-30T12:29:52.845Z"
+closed_at: "2026-12-30T12:29:51.781Z"
+completed_at: "2026-12-30T12:29:51.781Z"
+author: claude-orchestrator
+acceptance_criteria: The raw coverage files of the gate name no code that no process ran
+resolution: Seven fallbacks could never apply and are removed; the other seven spots have tests
+expected_result: No code that no process ran
+actual_result: "19 source files, 0 gaps; 400 tests pass"
+files[4]{path,scope}:
+  index.ts,project
+  test/docstring-gate.test.ts,project
+  test/project-changelog.test.ts,project
+  test/scheduler.test.ts,project
+close_reason: Measured on the raw coverage files
+body: ""
