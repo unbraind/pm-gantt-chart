@@ -8,6 +8,7 @@
 
 ### Other
 
+- Run the Bun gate of CI Deep at quick depth ([pm-gantt-chart-quick-bun-gate](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/tasks/pm-gantt-chart-quick-bun-gate.toon))
 - Keep README install commands working ([pm-gantt-chart-rfop](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/tasks/pm-gantt-chart-rfop.toon))
 
 ### Dependencies
