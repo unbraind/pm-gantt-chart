@@ -2,12 +2,17 @@ id: pm-gantt-chart-rfop
 title: Keep README install commands working
 description: Use unpinned registry install examples and verify the README in a clean pm project.
 type: Task
-status: open
+status: closed
 priority: 2
 tags: []
 created_at: "2026-12-30T05:36:46.519Z"
-updated_at: "2026-12-30T05:58:40.778Z"
+updated_at: "2026-12-30T06:23:28.063Z"
+closed_at: "2026-12-30T06:23:26.309Z"
+completed_at: "2026-12-30T06:23:26.309Z"
 author: codex-agent
+resolution: "npm: package source and the moving tag latest instead of a pin from October"
+expected_result: The acceptance criteria hold
+actual_result: The first commands of the README run exactly as written in an empty folder; a test keeps the form of the install lines
 comments[3]{created_at,author,text}:
   "2026-12-30T05:36:52.790Z",codex-agent,Check the published install and replay user shell examples in a clean project. Add a network-free regression for the README install syntax.
   "2026-12-30T05:39:16.901Z",codex-agent,"The October host exited 4 in a project pinned to pm 2026.12.29. The unpinned registry command activated the package in the same project. All seven user shell blocks were replayed in a clean project with both launchers, synthetic item IDs and estimates. Repair returned the expected one-move proposal after supplying estimated effort. The changed README assertion failed 1 of 1 on the original README. The smoke file passed 5 of 5 directly and through pm test."
@@ -19,4 +24,5 @@ tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
   node --test --test-concurrency=2 test/smoke.test.ts,project,30,codex-agent,"2026-12-30T05:58:34.081Z",local_mutation,docs/working-first-commands
 docs[1]{path,scope}:
   README.md,project
+close_reason: Checked by the orchestrator with its own tests
 body: ""
