@@ -133,13 +133,12 @@ test("README installs the unpinned registry package in project scope", () => {
     .map(([, block]) => block.split("\n"));
   assert.deepEqual(commandBlocks, [
     [
-      "npx -y @unbrained/pm-cli@latest init --defaults --agent-guidance skip",
-      "npx -y @unbrained/pm-cli@latest package install npm:pm-gantt-chart --project",
-    ],
-    [
-      "bunx @unbrained/pm-cli@latest init --defaults --agent-guidance skip",
-      "bunx @unbrained/pm-cli@latest package install npm:pm-gantt-chart --project",
+      "unset PM_PATH PM_AUTHOR",
+      "mkdir pm-gantt-demo && cd pm-gantt-demo &&",
+      "  pm init demo --author agent-a --defaults --agent-guidance skip &&",
+      "  pm package install npm:pm-gantt-chart --project",
     ],
   ]);
   assert.doesNotMatch(installation, /pm install (?:github\.com\/)?unbraind\//);
+  assert.doesNotMatch(installation, /pm-(?:cli|gantt-chart)@\d/, "a pinned version ages in a published README");
 });
