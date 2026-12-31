@@ -414,7 +414,7 @@ Items are *scheduled* work; **milestones** are immovable calendar targets (a rel
 Pass a comma-separated list of `name=YYYY-MM-DD` entries:
 
 ```text
-pm gantt --milestones "v1.0=2027-01-15,beta=2027-01-29"
+pm gantt --from 2027-01-04 --milestones "v1.0=2027-01-15,beta=2027-01-29"
 ```
 
 - **ASCII** — a `▼<name>` caret in the week column the milestone lands in (parity with the `▼TODAY` marker). Multiple milestones in the same week are comma-joined (`▼v1.0,beta`).
