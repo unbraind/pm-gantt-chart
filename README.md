@@ -68,73 +68,71 @@ pm create --id docs --title "Write the guide" --estimate 480 --blocked-by demo-b
 ### Terminal chart — `pm gantt`
 
 ```sh
-# Default: 8 weeks, grouped by milestone, all statuses
 pm gantt
 
-# Show 12 weeks
 pm gantt --weeks 12
 
-# Group by sprint / release / assignee / status / type
 pm gantt --group-by sprint
 pm gantt --group-by release
 pm gantt --group-by assignee
 pm gantt --group-by status
 
-# Show only in-progress items
 pm gantt --status in_progress
 
-# Anchor the window at a specific date (YYYY-MM-DD); --to clips it at another date
 pm gantt --from "$(date +%F)" --weeks 16
 
-# Dependency-aware scheduling: derive start/end from blocked-by chains + estimates
 pm gantt --schedule
 pm gantt --schedule --default-duration 3
 
-# Compute & mark the longest dependency chain
 pm gantt --critical-path
 
-# Show only the critical path (great paired with --schedule)
 pm gantt --critical-only --schedule
 
-# Show each item's % complete on its bar
 pm gantt --progress
-# (or use the --show-progress alias)
 pm gantt --show-progress
 
-# Overlay fixed release/deadline dates as labeled vertical markers
 pm gantt --milestones "v1.0=$(date +%F)"
 ```
+
+| Example | Behavior |
+| --- | --- |
+| `pm gantt` | Shows eight weeks, grouped by milestone, with all statuses. |
+| `--group-by` | Also accepts `type`. |
+| `--from` and `--to` | Use `YYYY-MM-DD` dates. The chart starts on the Monday of the `--from` week, and `--to` sets the number of whole-week columns. |
+| `--schedule` | Derives start and end dates from blocking dependencies and estimates. |
+| `--critical-path` | Computes and marks the longest dependency chain. |
+| `--progress` or `--show-progress` | Shows each item's percent complete on its bar. |
+| `--milestones` | Draws fixed release or deadline dates as labeled vertical markers. |
 
 ### Export — `pm gantt export`
 
 ```sh
-# Mermaid `gantt` diagram (default format) to stdout. Use the global --quiet
-# flag when piping so the CLI's command receipt is not appended to the artifact.
 pm --quiet gantt export
 
-# Mermaid to a file
 pm gantt export --format mermaid --output roadmap.mmd
 
-# Standalone, self-contained HTML
 pm gantt export --format html --output roadmap.html
 
-# Scalable Vector Graphic (SVG) — a self-contained vector render of the chart.
-# Use --width to request the canvas width in pixels (default 1000, clamped 320..8192).
 pm gantt export --format svg --width 1600 --output roadmap.svg
 
-# Plain ASCII (the same chart `pm gantt` prints)
 pm gantt export --format ascii --output roadmap.txt
 
-# CSV schedule: id,title,start,end,duration_days,slack_days,deps,status,critical,progress_percent,overdue,off_window
 pm gantt export --format csv --schedule --output schedule.csv
 
-# Structured JSON schedule for agents / programmatic consumers
 pm gantt export --format json --schedule --output schedule.json
 
-# Export honors the same shaping flags (including --schedule / --critical-only)
 pm gantt export --format html --group-by assignee --critical-path --weeks 12 --output team.html
 pm gantt export --format mermaid --schedule --group-by sprint --output plan.mmd
 ```
+
+| Export option | Behavior |
+| --- | --- |
+| `pm --quiet gantt export` | Writes the default Mermaid `gantt` diagram to stdout and suppresses the command receipt for piping. |
+| `--format html` | Produces a standalone HTML file. |
+| `--format svg` | Produces a self-contained vector graphic. The requested width defaults to 1000 pixels and is clamped to 320–8192. SVG output can grow wider to keep columns readable. |
+| `--format ascii` | Produces the same chart as `pm gantt`. |
+| `--format csv` | Writes `id,title,start,end,duration_days,slack_days,deps,status,critical,progress_percent,overdue,off_window`. |
+| Chart options | Export accepts the same options, including `--schedule` and `--critical-only`. |
 
 The exporter writes to the file given by `--output`, or prints to stdout when omitted. For a clean pipe or redirect, invoke it as `pm --quiet gantt export …`; `--quiet` suppresses the CLI's trailing command receipt while retaining the exported artifact.
 
@@ -147,8 +145,8 @@ Both `pm gantt` and `pm gantt export` accept the shaping flags:
 | `--weeks <n>` | 1–52 | `8` | Number of weeks to display (ignored when `--to` is set) |
 | `--group-by <field>` | `milestone` \| `sprint` \| `release` \| `type` \| `assignee` \| `status` \| `tag` | `milestone` | How to group items into rows |
 | `--status <filter>` | `open` \| `in_progress` \| `blocked` \| `closed` \| `canceled` \| `draft` \| a status of your own \| `all` | `all` | Filter items by status. A status that you registered with `pm schema add-status` is drawn by its role and keeps its name |
-| `--from <iso>` | `YYYY-MM-DD` | current week | Anchor the chart window at this date |
-| `--to <iso>` | `YYYY-MM-DD` | — | Clip the window to end at this date (derives the week count, overriding `--weeks`) |
+| `--from <iso>` | `YYYY-MM-DD` | current week | Start the window on the Monday of this date's week |
+| `--to <iso>` | `YYYY-MM-DD` | — | Derive the number of whole-week columns from this date, overriding `--weeks` |
 | `--schedule` | flag | off | Dependency-aware scheduling: derive start/end from blocked-by chains + estimates |
 | `--default-duration <days>` | integer ≥ 1 | `5` | Fallback duration for items with no estimate under `--schedule` |
 | `--critical-path` | flag | off | Compute & mark the longest dependency chain |
@@ -499,12 +497,20 @@ exits non-zero instead of drawing a plausible-looking chart with missing work.
 ## Development
 
 ```sh
-npm install      # install dev dependencies
-npm run build    # build TypeScript → dist/
-npm test         # build + run smoke tests
-npm run check    # tsc --noEmit
-pm package install .     # load the built extension locally
+npm install
+npm run build
+npm test
+npm run check
+pm package install .
 ```
+
+| Command | Behavior |
+| --- | --- |
+| `npm install` | Installs development dependencies. |
+| `npm run build` | Compiles TypeScript into `dist/`. |
+| `npm test` | Builds the package and runs smoke tests. |
+| `npm run check` | Runs `tsc --noEmit`. |
+| `pm package install .` | Loads the local build as a pm extension. |
 
 ## Requirements
 
