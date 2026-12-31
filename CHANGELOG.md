@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026.12.31 - 2026-12-31
 
 ### Removed
 
@@ -13,6 +13,7 @@
 
 ### Dependencies
 
+- Bump pm-brand ([#369](https://github.com/unbraind/pm-gantt-chart/pull/369))
 - Bump minimatch from 11.0.10 to 11.0.31 ([#366](https://github.com/unbraind/pm-gantt-chart/pull/366))
 
 ## 2026.12.30 - 2026-12-30
