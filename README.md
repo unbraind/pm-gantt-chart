@@ -30,8 +30,8 @@ Legend: ██ in_progress/blocked  ░░ open/planned  ▓▓ critical-path (*
 
 ## Installation
 
-Requires pm CLI `2026.10.20` or newer. Open a new terminal in a folder outside any pm project and any Git repository, and
-use it for every shell block. The demo works as `agent-a`, so the first line drops your own pm settings in this terminal
+Requires pm CLI `2026.10.20` or newer. Open a new terminal (Bash or Zsh, on Windows Git Bash or WSL) in a folder outside
+any pm project and any Git repository, and use it for every shell block. The demo works as `agent-a`, so the first line drops your own pm settings in this terminal
 only.
 
 ```sh
@@ -56,10 +56,11 @@ commands based on tags need a git repository and their separate tools.
 
 ## Usage
 
-This block creates three items for the demo. Each one waits for the one before it. Estimates are in minutes.
+This block creates three items for the demo. The first is in progress, and each one waits for the one before it.
+Estimates are in minutes.
 
 ```sh
-pm create --id design --title "Design the API" --estimate 960
+pm create --id design --title "Design the API" --estimate 960 --status in_progress
 pm create --id build --title "Build the endpoint" --estimate 1920 --blocked-by demo-design
 pm create --id docs --title "Write the guide" --estimate 480 --blocked-by demo-build
 ```
@@ -82,9 +83,8 @@ pm gantt --group-by status
 # Show only in-progress items
 pm gantt --status in_progress
 
-# Anchor the window at a specific date, or clip it with --to
-pm gantt --from 2027-01-04 --weeks 16
-pm gantt --from 2027-01-04 --to 2027-03-01
+# Anchor the window at a specific date (YYYY-MM-DD); --to clips it at another date
+pm gantt --from "$(date +%F)" --weeks 16
 
 # Dependency-aware scheduling: derive start/end from blocked-by chains + estimates
 pm gantt --schedule
@@ -102,7 +102,7 @@ pm gantt --progress
 pm gantt --show-progress
 
 # Overlay fixed release/deadline dates as labeled vertical markers
-pm gantt --from 2027-01-04 --milestones "v1.0=2027-01-15,v1.1=2027-02-12"
+pm gantt --milestones "v1.0=$(date +%F)"
 ```
 
 ### Export — `pm gantt export`
@@ -413,8 +413,8 @@ Items are *scheduled* work; **milestones** are immovable calendar targets (a rel
 
 Pass a comma-separated list of `name=YYYY-MM-DD` entries:
 
-```sh
-pm gantt --from 2027-01-04 --milestones "v1.0=2027-01-15,beta=2027-01-29"
+```text
+pm gantt --milestones "v1.0=2027-01-15,beta=2027-01-29"
 ```
 
 - **ASCII** — a `▼<name>` caret in the week column the milestone lands in (parity with the `▼TODAY` marker). Multiple milestones in the same week are comma-joined (`▼v1.0,beta`).
