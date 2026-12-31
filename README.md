@@ -30,23 +30,20 @@ Legend: ██ in_progress/blocked  ░░ open/planned  ▓▓ critical-path (*
 
 ## Installation
 
-Requires pm CLI `2026.10.20` or newer for locked scenario-selection guards.
-Development and CI use the exact SDK pin declared in `package.json`;
-the consumer floor is independently exercised by packed npm acceptance.
-
-In a plain project directory, initialize a tracker and activate the published package:
+Requires pm CLI `2026.10.20` or newer. Open a new terminal in a folder outside any pm project and any Git repository, and
+use it for every shell block. The demo works as `agent-a`, so the first line drops your own pm settings in this terminal
+only.
 
 ```sh
-npx -y @unbrained/pm-cli@latest init --defaults --agent-guidance skip
-npx -y @unbrained/pm-cli@latest package install npm:pm-gantt-chart --project
+unset PM_PATH PM_AUTHOR
+mkdir pm-gantt-demo && cd pm-gantt-demo &&
+  pm init demo --author agent-a --defaults --agent-guidance skip &&
+  pm package install npm:pm-gantt-chart --project
 ```
 
-With Bun:
-
-```sh
-bunx @unbrained/pm-cli@latest init --defaults --agent-guidance skip
-bunx @unbrained/pm-cli@latest package install npm:pm-gantt-chart --project
-```
+To repeat the guide, delete the `pm-gantt-demo` folder it made, open a new terminal and start again with this block.
+In a project of your own, run only the last command. Without an installed pm, write `npx -y @unbrained/pm-cli@latest` or
+`bunx @unbrained/pm-cli@latest` in place of `pm`.
 
 Use the explicit `npm:` source: an owner/repository shorthand is interpreted as a
 local path, not as a registry package.
@@ -58,6 +55,14 @@ no git repository or git executable is required. GitHub sync and changelog
 commands based on tags need a git repository and their separate tools.
 
 ## Usage
+
+This block creates three items for the demo. Each one waits for the one before it. Estimates are in minutes.
+
+```sh
+pm create --id design --title "Design the API" --estimate 960
+pm create --id build --title "Build the endpoint" --estimate 1920 --blocked-by demo-design
+pm create --id docs --title "Write the guide" --estimate 480 --blocked-by demo-build
+```
 
 ### Terminal chart — `pm gantt`
 
@@ -78,8 +83,8 @@ pm gantt --group-by status
 pm gantt --status in_progress
 
 # Anchor the window at a specific date, or clip it with --to
-pm gantt --from 2026-06-01 --weeks 16
-pm gantt --from 2026-06-01 --to 2026-08-01
+pm gantt --from 2027-01-04 --weeks 16
+pm gantt --from 2027-01-04 --to 2027-03-01
 
 # Dependency-aware scheduling: derive start/end from blocked-by chains + estimates
 pm gantt --schedule
@@ -97,7 +102,7 @@ pm gantt --progress
 pm gantt --show-progress
 
 # Overlay fixed release/deadline dates as labeled vertical markers
-pm gantt --milestones "v1.0=2026-06-30,v1.1=2026-08-15"
+pm gantt --from 2027-01-04 --milestones "v1.0=2027-01-15,v1.1=2027-02-12"
 ```
 
 ### Export — `pm gantt export`
@@ -184,10 +189,14 @@ waiting until a later deadline must not create a need for extra capacity.
 Closed/canceled prerequisites count as satisfied. It never writes items, estimates, deadlines,
 dependencies, or plan decisions.
 
+The three demo items need until 10 January. This asks how to finish on 8 January:
+
 ```sh
-pm gantt repair --from 2026-10-21 --deadline 2026-10-22 \
-  --capacity task-a=960 --defer task-b --forbid task-release --json
+pm gantt repair --from 2027-01-04 --deadline 2027-01-08 \
+  --capacity demo-build=960 --forbid demo-design --json
 ```
+
+The answer is one move: work on `demo-build` for 960 instead of 480 minutes a day.
 
 Only named offers are considered: `--capacity id=minutesPerDay,...` supplies
 dedicated daily capacity for estimated work (baseline 480 minutes/day; offers
@@ -334,8 +343,9 @@ minute ranges (`[480,2400]`), uniform distributions
 points; missing estimates and every dependent completion remain **unknown**.
 
 ```sh
-pm gantt uncertainty --from 2026-10-22 --seed 42 --estimates estimates.json
-pm gantt uncertainty --from 2026-10-22 --seed 42 --estimates estimates.json --json
+printf '%s\n' '{"demo-build":[960,3840],"demo-docs":{"kind":"triangular","min":240,"mode":480,"max":960}}' > estimates.json
+pm gantt uncertainty --from 2027-01-04 --seed 42 --estimates estimates.json
+pm gantt uncertainty --from 2027-01-04 --seed 42 --estimates estimates.json --json
 ```
 
 Compact TOON (default) and JSON include project/per-item completion quantiles,
@@ -404,7 +414,7 @@ Items are *scheduled* work; **milestones** are immovable calendar targets (a rel
 Pass a comma-separated list of `name=YYYY-MM-DD` entries:
 
 ```sh
-pm gantt --milestones "v1.0=2026-06-30,v1.1=2026-08-15"
+pm gantt --from 2027-01-04 --milestones "v1.0=2027-01-15,beta=2027-01-29"
 ```
 
 - **ASCII** — a `▼<name>` caret in the week column the milestone lands in (parity with the `▼TODAY` marker). Multiple milestones in the same week are comma-joined (`▼v1.0,beta`).

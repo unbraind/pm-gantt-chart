@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Make the pm-gantt-chart README runnable from a fresh project ([pm-gantt-chart-readme-walk](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-readme-walk.toon))
+
 ## 2026.12.31 - 2026-12-31
 
 ### Removed
