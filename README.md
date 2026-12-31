@@ -98,7 +98,7 @@ pm gantt --milestones "v1.0=$(date +%F)"
 | --- | --- |
 | `pm gantt` | Shows eight weeks, grouped by milestone, with all statuses. |
 | `--group-by` | Also accepts `type`. |
-| `--from` and `--to` | Use `YYYY-MM-DD` dates to set the start and clip the end of the window. |
+| `--from` and `--to` | Use `YYYY-MM-DD` dates. The chart starts on the Monday of the `--from` week, and `--to` sets the number of whole-week columns. |
 | `--schedule` | Derives start and end dates from blocking dependencies and estimates. |
 | `--critical-path` | Computes and marks the longest dependency chain. |
 | `--progress` or `--show-progress` | Shows each item's percent complete on its bar. |
@@ -129,7 +129,7 @@ pm gantt export --format mermaid --schedule --group-by sprint --output plan.mmd
 | --- | --- |
 | `pm --quiet gantt export` | Writes the default Mermaid `gantt` diagram to stdout and suppresses the command receipt for piping. |
 | `--format html` | Produces a standalone HTML file. |
-| `--format svg` | Produces a self-contained vector graphic. The width defaults to 1000 pixels and is clamped to 320–8192. |
+| `--format svg` | Produces a self-contained vector graphic. The requested width defaults to 1000 pixels and is clamped to 320–8192. SVG output can grow wider to keep columns readable. |
 | `--format ascii` | Produces the same chart as `pm gantt`. |
 | `--format csv` | Writes `id,title,start,end,duration_days,slack_days,deps,status,critical,progress_percent,overdue,off_window`. |
 | Chart options | Export accepts the same options, including `--schedule` and `--critical-only`. |
@@ -145,8 +145,8 @@ Both `pm gantt` and `pm gantt export` accept the shaping flags:
 | `--weeks <n>` | 1–52 | `8` | Number of weeks to display (ignored when `--to` is set) |
 | `--group-by <field>` | `milestone` \| `sprint` \| `release` \| `type` \| `assignee` \| `status` \| `tag` | `milestone` | How to group items into rows |
 | `--status <filter>` | `open` \| `in_progress` \| `blocked` \| `closed` \| `canceled` \| `draft` \| a status of your own \| `all` | `all` | Filter items by status. A status that you registered with `pm schema add-status` is drawn by its role and keeps its name |
-| `--from <iso>` | `YYYY-MM-DD` | current week | Anchor the chart window at this date |
-| `--to <iso>` | `YYYY-MM-DD` | — | Clip the window to end at this date (derives the week count, overriding `--weeks`) |
+| `--from <iso>` | `YYYY-MM-DD` | current week | Start the window on the Monday of this date's week |
+| `--to <iso>` | `YYYY-MM-DD` | — | Derive the number of whole-week columns from this date, overriding `--weeks` |
 | `--schedule` | flag | off | Dependency-aware scheduling: derive start/end from blocked-by chains + estimates |
 | `--default-duration <days>` | integer ≥ 1 | `5` | Fallback duration for items with no estimate under `--schedule` |
 | `--critical-path` | flag | off | Compute & mark the longest dependency chain |
