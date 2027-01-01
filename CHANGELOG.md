@@ -1,10 +1,15 @@
 # Changelog
 
-## Unreleased
+## 2027.1.1 - 2027-01-01
 
 ### Fixed
 
 - Make the pm-gantt-chart README runnable from a fresh project ([pm-gantt-chart-readme-walk](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-readme-walk.toon))
+
+### Dependencies
+
+- Bump pm-brand ([#372](https://github.com/unbraind/pm-gantt-chart/pull/372))
+- Bump jscpd ([#373](https://github.com/unbraind/pm-gantt-chart/pull/373))
 
 ## 2026.12.31 - 2026-12-31
 
