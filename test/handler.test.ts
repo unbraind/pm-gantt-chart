@@ -653,12 +653,14 @@ test("gantt command refuses JSON without a verifiable item envelope", async () =
   });
 });
 
-test("gantt reads the tracker exactly once, with the bodies, and accepts the complete envelope", async () => {
+test("gantt reads the tracker exactly once, with the bodies, and accepts the complete envelope", async (t) => {
+  const clients = t.mock.method(PmClient, "forActiveExtensionHost");
   const calls = await withFakePm(completeListAllEnvelope(), async () => {
     const res = await harness.runCommand({ command: "gantt", pmRoot: normalRoot });
     assert.equal(assertHandledResult(res).itemCount, 1);
   });
   assert.deepEqual(calls, [[{ includeBody: true }]]);
+  assert.deepEqual(clients.mock.calls.map(({ arguments: [options] }) => options?.pmRoot), [normalRoot]);
 });
 
 test("gantt accepts a complete envelope with zero items", async () => {

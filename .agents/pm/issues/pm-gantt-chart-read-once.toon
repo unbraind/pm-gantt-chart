@@ -6,7 +6,7 @@ status: closed
 priority: 2
 tags[1]: performance
 created_at: "2027-01-02T00:02:47.440Z"
-updated_at: "2027-01-02T00:02:56.342Z"
+updated_at: "2027-01-02T00:18:39.449Z"
 closed_at: "2027-01-02T00:02:56.310Z"
 completed_at: "2027-01-02T00:02:56.310Z"
 author: claude-orchestrator
@@ -19,6 +19,6 @@ files[3]{path,scope}:
   test/handler.test.ts,project
   test/own-status.test.ts,project
 tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
-  node --test --test-name-pattern='reads the tracker exactly once|pm root does not exist|refuses' test/handler.test.ts,project,claude-orchestrator,"2027-01-02T00:02:55.014Z",local_mutation,fix/read-once
+  node --test test/handler.test.ts,project,claude-orchestrator,"2027-01-02T00:18:39.366Z",local_mutation,fix/read-once
 close_reason: "A chart needs 1.9 instead of 5.8 CPU seconds with 3,688 items, and five commands give the same output byte for byte, up to 2.8 MB. The tests about incomplete answers keep their checks and get the answers from the client."
 body: ""
