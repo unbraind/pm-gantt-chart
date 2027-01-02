@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Every gantt command starts a second pm to read the items ([pm-gantt-chart-read-once](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-read-once.toon))
+
+### Dependencies
+
+- Bump pm-brand ([#376](https://github.com/unbraind/pm-gantt-chart/pull/376))
+
 ## 2027.1.1 - 2027-01-01
 
 ### Fixed

@@ -5,7 +5,6 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { resolveRuntimeStatusRegistry } from "@unbrained/pm-cli/sdk";
 import { buildRows, completionIntervals, renderGantt, renderSvg, resolveGanttOptions } from "../index.ts";
-import { runningPm } from "../running-pm.ts";
 import { cutText, isFinished, shortStatus, statusPhase } from "../status.ts";
 import { packedTracker } from "./tracker-fixture.ts";
 
@@ -73,10 +72,4 @@ test("the charts name long statuses so that they stay apart", () => {
   assert.match(renderGantt(emoji, opts, opts.windowStart), /1234567 *\(waitin…stomer\)/);
   assert.deepEqual([cutText("😀".repeat(24), 24), cutText("ab😀", 3), cutText("ab😀", 4)], ["😀".repeat(12), "ab", "ab😀"]);
   assert.match(svg, /<title>Ask · waiting_for_customer<\/title>/, "the full name stays in the title of the row");
-});
-
-test("the running pm is started, or the one of the PATH outside of pm", () => {
-  assert.deepEqual(runningPm(CLI), { command: process.execPath, prefix: [CLI] });
-  assert.deepEqual(runningPm(import.meta.filename), { command: "pm", prefix: [] });
-  assert.deepEqual(runningPm(join(ROOT, "missing.js")), { command: "pm", prefix: [] });
 });
