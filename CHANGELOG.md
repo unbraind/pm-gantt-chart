@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Name pm 2026.11.23 as the oldest supported version ([pm-gantt-chart-minimum-pm](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-minimum-pm.toon))
 - Every gantt command starts a second pm to read the items ([pm-gantt-chart-read-once](https://github.com/unbraind/pm-gantt-chart/blob/main/.agents/pm/issues/pm-gantt-chart-read-once.toon))
 
 ### Dependencies
