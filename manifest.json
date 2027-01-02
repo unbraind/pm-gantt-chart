@@ -1,6 +1,6 @@
 {
   "name": "pm-gantt-chart",
-  "version": "2027.1.1",
+  "version": "2027.1.2",
   "description": "ASCII Gantt chart renderer + multi-format exporter for pm-cli",
   "author": "@unbraind",
   "entry": "./dist/index.js",
