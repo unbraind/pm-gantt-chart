@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import test, { before, after, describe } from "node:test";
+import test, { before, after, describe, mock } from "node:test";
+import { PmClient } from "@unbrained/pm-cli/sdk";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync, chmodSync } from "node:fs";
+import { mkdtempSync, rmSync, existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -43,33 +44,14 @@ function pmUpdate(root: string, id: string, args: string[]): void {
   });
 }
 
-/** Run one handler assertion with a deterministic `pm` executable on PATH. */
-async function withFakePm(response: unknown, run: () => Promise<void>, argsFile?: string): Promise<void> {
-  const fakeDir = mkdtempSync(join(tmpdir(), "gantt-fakepm-envelope-"));
-  const fakePm = join(fakeDir, "pm");
-  writeFileSync(
-    fakePm,
-    "#!/bin/sh\nif [ -n \"${PM_GANTT_ARGS_FILE:-}\" ]; then\n  for arg in \"$@\"; do printf '%s\\n' \"$arg\"; done >> \"$PM_GANTT_ARGS_FILE\"\n  printf '%s\\n' '--- invocation ---' >> \"$PM_GANTT_ARGS_FILE\"\nfi\nprintf '%s\\n' \"$PM_GANTT_FAKE_RESPONSE\"\n",
-    "utf-8",
-  );
-  chmodSync(fakePm, 0o755);
-  const originalPath = process.env.PATH;
-  const originalResponse = process.env.PM_GANTT_FAKE_RESPONSE;
-  const originalArgsFile = process.env.PM_GANTT_ARGS_FILE;
-  process.env.PATH = `${fakeDir}:${originalPath ?? ""}`;
-  process.env.PM_GANTT_FAKE_RESPONSE = JSON.stringify(response);
-  if (argsFile) process.env.PM_GANTT_ARGS_FILE = argsFile;
-  else delete process.env.PM_GANTT_ARGS_FILE;
+/** Let the client of the host answer the read of all items with a given envelope, and return the calls that it got. */
+async function withFakePm(response: unknown, run: () => Promise<void>): Promise<unknown[][]> {
+  const read = mock.method(PmClient.prototype, "listAllComplete", () => Promise.resolve(response));
   try {
     await run();
+    return read.mock.calls.map((call) => call.arguments);
   } finally {
-    if (originalPath === undefined) delete process.env.PATH;
-    else process.env.PATH = originalPath;
-    if (originalResponse === undefined) delete process.env.PM_GANTT_FAKE_RESPONSE;
-    else process.env.PM_GANTT_FAKE_RESPONSE = originalResponse;
-    if (originalArgsFile === undefined) delete process.env.PM_GANTT_ARGS_FILE;
-    else process.env.PM_GANTT_ARGS_FILE = originalArgsFile;
-    rmSync(fakeDir, { recursive: true, force: true });
+    read.mock.restore();
   }
 }
 
@@ -231,22 +213,6 @@ async function assertGanttRejects(pmRoot: string, patterns: readonly RegExp[]): 
   );
 }
 
-/** Create a fake `pm` script, shadow PATH with it, and assert the gantt command rejects. */
-async function withFakePmScript(script: string, patterns: readonly RegExp[]): Promise<void> {
-  const fakeDir = mkdtempSync(join(tmpdir(), "gantt-fakepm-"));
-  const fakePm = join(fakeDir, "pm");
-  writeFileSync(fakePm, script, "utf-8");
-  chmodSync(fakePm, 0o755);
-  const originalPath = process.env.PATH!;
-  process.env.PATH = `${fakeDir}:${originalPath}`;
-  try {
-    await assertGanttRejects(normalRoot, patterns);
-  } finally {
-    process.env.PATH = originalPath;
-    rmSync(fakeDir, { recursive: true, force: true });
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Harness activation
 // ---------------------------------------------------------------------------
@@ -380,24 +346,6 @@ test("gantt command renders with data-sanity warnings in non-json mode", async (
 
 test("gantt command throws a CommandError when pm root does not exist", async () => {
   await assertGanttRejects("/nonexistent/path/xyz", [/Failed to fetch pm items/]);
-});
-
-// ---------------------------------------------------------------------------
-// Command handler: pmJsonMaxBuffer env-var override
-// ---------------------------------------------------------------------------
-
-test("gantt command respects PM_JSON_MAX_BUFFER env var (small cap causes fetch failure)", async () => {
-  const prev = process.env.PM_JSON_MAX_BUFFER;
-  process.env.PM_JSON_MAX_BUFFER = "1";
-  try {
-    await assertGanttRejects(normalRoot, [/Failed to fetch pm items/]);
-  } finally {
-    if (prev === undefined) {
-      delete process.env.PM_JSON_MAX_BUFFER;
-    } else {
-      process.env.PM_JSON_MAX_BUFFER = prev;
-    }
-  }
 });
 
 // ---------------------------------------------------------------------------
@@ -635,20 +583,6 @@ test("exporter writes dropped-milestone NOTE and infeasible-deadline WARNING to 
 });
 
 // ---------------------------------------------------------------------------
-// fetchItems: JSON parse failure (pm exits 0 but emits non-JSON stdout)
-//
-// Creates a fake `pm` script that prints a plain-text line and exits 0, then
-// prepends its directory to PATH so fetchItems spawns it instead of the real
-// binary. The handler must throw a CommandError naming the parse failure.
-// ---------------------------------------------------------------------------
-
-test("gantt command throws a CommandError when pm emits non-JSON output", async () => {
-  await withFakePmScript(
-    "#!/bin/sh\necho 'not json at all'\nexit 0\n",
-    [/Failed to parse pm list --all output as JSON/],
-  );
-});
-// ---------------------------------------------------------------------------
 // Command handler: --progress flag (itemProgress in the result object)
 // ---------------------------------------------------------------------------
 
@@ -707,17 +641,6 @@ test("exporter defaults to mermaid format when --format is omitted", async () =>
 });
 
 // ---------------------------------------------------------------------------
-// fetchItems: pm exits non-zero with no stderr (|| "no output" fallback)
-// ---------------------------------------------------------------------------
-
-test("gantt command throws a CommandError when pm exits non-zero with no output", async () => {
-  await withFakePmScript(
-    "#!/bin/sh\nexit 1\n",
-    [/Failed to fetch pm items/, /no output/],
-  );
-});
-
-// ---------------------------------------------------------------------------
 // fetchItems: pm returns valid JSON without an items field (?? [] fallback)
 // ---------------------------------------------------------------------------
 
@@ -730,33 +653,12 @@ test("gantt command refuses JSON without a verifiable item envelope", async () =
   });
 });
 
-test("gantt requests the exact canonical strict full unbounded list and accepts the current complete envelope", async () => {
-  const argsFile = join(tempDir, "fake-pm-args.txt");
-  await withFakePm(completeListAllEnvelope(), async () => {
+test("gantt reads the tracker exactly once, with the bodies, and accepts the complete envelope", async () => {
+  const calls = await withFakePm(completeListAllEnvelope(), async () => {
     const res = await harness.runCommand({ command: "gantt", pmRoot: normalRoot });
     assert.equal(assertHandledResult(res).itemCount, 1);
-  }, argsFile);
-  const invocations = readFileSync(argsFile, "utf8")
-    .split("--- invocation ---\n")
-    .filter((block) => block.trim().length > 0)
-    .map((block) => block.split("\n").filter((line) => line.length > 0));
-  assert.equal(invocations.length, 1, "the handler must read the tracker exactly once");
-  assert.deepEqual(invocations[0], [
-    "--pm-path",
-    normalRoot,
-    "list",
-    "--all",
-    "--json",
-    "--include-body",
-    "--strict-read",
-    "--no-truncate",
-    "--output-budget",
-    "unbounded",
-    "--output-limit",
-    "unbounded",
-    "--output-include",
-    "full",
-  ]);
+  });
+  assert.deepEqual(calls, [[{ includeBody: true }]]);
 });
 
 test("gantt accepts a complete envelope with zero items", async () => {

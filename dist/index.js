@@ -1,4 +1,3 @@
-import { runningPm } from "./running-pm.js";
 import { cutText, isFinished, phaseOf, readStatusRegistry, shortStatus, statusPhase } from "./status.js";
 import { brandCss, brandStatus, brandStatuses, brandValue, mermaidBrand } from "./brand.js";
 import { certifyCompleteListResult, EXIT_CODE, inspectCompleteListResult, normalizeStatusInput, PmClient, resolveAuthor, readSettings } from "@unbrained/pm-cli/sdk";
@@ -17,7 +16,6 @@ import { captureScheduleScenario, explainScheduleDrift } from "./drift.js";
 export { SCHEDULE_SNAPSHOT_MAX_BYTES, SCHEDULE_FILE_MAX_BYTES } from "./duration-input.js";
 export { captureScheduleScenario, explainScheduleDrift, validateScheduleSnapshot } from "./drift.js";
 import { resolve } from "node:path";
-import { spawnSync } from "node:child_process";
 // ---------------------------------------------------------------------------
 // Error contract
 // ---------------------------------------------------------------------------
@@ -2224,22 +2222,6 @@ function resolveGanttOptions(options) {
         windowStart,
     };
 }
-// Node's spawnSync defaults to a 1 MiB stdout cap, which a mature tracker's JSON
-// dump passes at a few hundred items. Past that the child is killed with ENOBUFS,
-// status null and EMPTY stderr, so the failure surfaces with nothing to diagnose
-// (and at larger sizes stdout is genuinely truncated mid-document).
-// 64 MiB matches the cap the sibling pm packages settled on.
-/** Read-buffer cap for `pm` output, in bytes. 64 MiB by default; override with the
- * `PM_JSON_MAX_BUFFER` env var. Resolved per call so the override takes effect
- * without an import-order dependency. Invalid or non-positive values fall back to
- * the default rather than silently disabling the guard. */
-function pmJsonMaxBuffer() {
-    // Number(), not parseInt(): parseInt("64MiB") silently yields 64, which would
-    // impose a 64-BYTE cap and break every ordinary read while appearing to honor
-    // the documented invalid-value fallback. Number() rejects the whole string.
-    const raw = Number(process.env.PM_JSON_MAX_BUFFER);
-    return Number.isSafeInteger(raw) && raw > 0 ? raw : 64 * 1024 * 1024;
-}
 /** True only for a JSON object, excluding arrays and `null`. */
 function isRecord(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -2472,52 +2454,20 @@ async function readDurationCorpus(pmRoot) {
     }
 }
 /**
- * Shell out to `pm list --all --json` and return a proven-complete item list.
+ * Read every item with its body and return a proven-complete list.
  *
- * Starts the running `pm` scoped to `pmRoot` with bodies included, using the
- * enlarged buffer from {@link pmJsonMaxBuffer} so a large tracker's JSON dump is
- * not truncated. The invocation requests strict, full, unbounded output; the
- * response then passes {@link decodeCompleteListAll}, independently proving
- * the CLI honored those controls before chart rendering begins. A subprocess,
- * parse, or completeness failure throws a {@link CommandError}, so a broken or
- * partial fetch never becomes an empty or misleading chart.
+ * The read runs in this process through the client of the host, so items of types that an extension defines are part of
+ * it. {@link decodeCompleteListAll} proves that the answer is complete before a chart is rendered: a failed or partial
+ * read throws a {@link CommandError} and never becomes an empty or misleading chart.
  *
- * @param pmRoot - The `--path` value pointing at the pm project to read.
+ * @param pmRoot - The tracker to read.
  * @returns The decoded items, or an empty array when the project holds none.
  */
 async function fetchItems(pmRoot) {
-    const maxBuffer = pmJsonMaxBuffer();
-    const { command, prefix } = runningPm();
-    const result = spawnSync(command, [
-        ...prefix,
-        "--pm-path",
-        pmRoot,
-        "list",
-        "--all",
-        "--json",
-        "--include-body",
-        "--strict-read",
-        "--no-truncate",
-        "--output-budget",
-        "unbounded",
-        "--output-limit",
-        "unbounded",
-        "--output-include",
-        "full",
-    ], { encoding: "utf-8", maxBuffer });
-    if (result.error || result.status !== 0) {
-        throw new CommandError(`Failed to fetch pm items (exit ${result.status ?? "unknown"}): ${result.stderr?.trim() || result.error?.message || "no output"}`);
-    }
-    let parsed;
-    try {
-        parsed = JSON.parse(result.stdout);
-    }
-    catch (err) {
-        // JSON.parse always throws SyntaxError (extends Error), so the former
-        // `: String(err)` arm was unreachable.  The cast is safe for that reason.
-        throw new CommandError(`Failed to parse pm list --all output as JSON: ${err.message}`);
-    }
-    return decodeCompleteListAll(parsed, await readStatusRegistry(pmRoot));
+    const answer = await PmClient.forActiveExtensionHost({ pmRoot }).listAllComplete({ includeBody: true }).catch((error) => {
+        throw new CommandError(`Failed to fetch pm items: ${error.message}`);
+    });
+    return decodeCompleteListAll(answer, await readStatusRegistry(pmRoot));
 }
 /** Keep the items with a status of pm or of the project's own; an unknown one is refused instead of being ignored. */
 async function filterByStatus(items, statusFilter, pmRoot) {

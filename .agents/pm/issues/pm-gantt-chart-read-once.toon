@@ -1,0 +1,24 @@
+id: pm-gantt-chart-read-once
+title: Every gantt command starts a second pm to read the items
+description: "pm gantt and its exporter start pm list in a process of their own and parse its JSON. With 3,688 items each command needs 5.8 CPU seconds, also for a chart of a few rows. The client of the host reads the same rows in this process, and the forecast of the package does so already."
+type: Issue
+status: closed
+priority: 2
+tags[1]: performance
+created_at: "2027-01-02T00:02:47.440Z"
+updated_at: "2027-01-02T00:02:56.342Z"
+closed_at: "2027-01-02T00:02:56.310Z"
+completed_at: "2027-01-02T00:02:56.310Z"
+author: claude-orchestrator
+acceptance_criteria: A command reads the tracker once and in this process. The output stays the same. A missing tracker and an incomplete answer are still refused.
+resolution: "The items come from the client of the host with their bodies. PM_JSON_MAX_BUFFER, the limit for the output of the second process, has no use any more."
+expected_result: One read in this process.
+actual_result: One call of listAllComplete for each command.
+files[3]{path,scope}:
+  index.ts,project
+  test/handler.test.ts,project
+  test/own-status.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-name-pattern='reads the tracker exactly once|pm root does not exist|refuses' test/handler.test.ts,project,claude-orchestrator,"2027-01-02T00:02:55.014Z",local_mutation,fix/read-once
+close_reason: "A chart needs 1.9 instead of 5.8 CPU seconds with 3,688 items, and five commands give the same output byte for byte, up to 2.8 MB. The tests about incomplete answers keep their checks and get the answers from the client."
+body: ""
