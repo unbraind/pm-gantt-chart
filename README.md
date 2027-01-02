@@ -30,7 +30,7 @@ Legend: ██ in_progress/blocked  ░░ open/planned  ▓▓ critical-path (*
 
 ## Installation
 
-Requires pm CLI `2026.10.20` or newer. Open a new terminal (Bash or Zsh, on Windows Git Bash or WSL) in a folder outside
+Requires pm CLI `2026.11.23` or newer. Open a new terminal (Bash or Zsh, on Windows Git Bash or WSL) in a folder outside
 any pm project and any Git repository, and use it for every shell block. The demo works as `agent-a`, so the first line drops your own pm settings in this terminal
 only.
 
@@ -514,7 +514,7 @@ pm package install .
 
 ## Requirements
 
-- pm-cli `>=2026.10.20`
+- pm-cli `>=2026.11.23`
 - Node.js `>=22.18.0`
 
 ## License
@@ -526,8 +526,8 @@ MIT
 The repository release gate runs type checking, build, coverage, docstrings,
 production dependency audit, package packing, and unbounded pm-changelog
 validation. It also installs the real tarball into fresh npm/npx and Bun/bunx
-projects on the pinned 2026.10.20 host and into npm/npx on the declared
-2026.10.20 minimum, then executes both `pm gantt` and `pm --quiet gantt export
+projects on the pinned host and into npm/npx on the declared
+2026.11.23 minimum, then executes both `pm gantt` and `pm --quiet gantt export
 --format json` against real tracker data. The daily workflow publishes at most
 once when commits exist after the latest release tag. These technical gates do
 not override repository-owned privacy or all-source coverage blockers.

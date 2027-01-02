@@ -80,9 +80,9 @@ declared relationship target must exist in the corpus, including forward edges
 that a prerequisite adapter could otherwise omit. Non-string horizon values
 return `invalid_estimate` without invoking conversion hooks.
 
-The package requires pm CLI 2026.10.20 or newer: the old 2026.10.6
+The package requires pm CLI 2026.11.23 or newer. This validation ran with 2026.10.20: the old 2026.10.6
 SDK transaction contract does not expose the locked target match guard. The
-development SDK dependency remains pinned at 2026.10.20.
+development SDK dependency was pinned at 2026.10.20 then.
 
 ## Explicit selection and revision checks
 
